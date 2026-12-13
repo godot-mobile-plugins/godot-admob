@@ -18,6 +18,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.collection.ArraySet;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ProcessLifecycleOwner;
 
 import com.google.android.gms.ads.AdError;
@@ -952,6 +954,28 @@ public class AdmobPlugin extends GodotPlugin {
 	}
 
 	@UsedByGodot
+	public int debug_native_video_position_ms(String adId) {
+		Native ad = nativeAds.get(adId);
+		return ad == null ? -1 : ad.debugPositionMs();
+	}
+
+	@UsedByGodot
+	public void debug_native_video_pause(String adId) {
+		Native ad = nativeAds.get(adId);
+		if (ad != null) {
+			ad.debugControl(false);
+		}
+	}
+
+	@UsedByGodot
+	public void debug_native_video_play(String adId) {
+		Native ad = nativeAds.get(adId);
+		if (ad != null) {
+			ad.debugControl(true);
+		}
+	}
+
+	@UsedByGodot
 	public void load_consent_form() {
 		Log.d(LOG_TAG, "load_consent_form()");
 		activity.runOnUiThread(() -> {
@@ -1098,10 +1122,34 @@ public class AdmobPlugin extends GodotPlugin {
 			}
 		});
 		ProcessLifecycleOwner.get().getLifecycle().addObserver(appOpenAdManager);
+		// Measurement only: logs the process lifecycle's pause and resume, to compare with onMainPause().
+		ProcessLifecycleOwner.get().getLifecycle().addObserver(new DefaultLifecycleObserver() {
+			@Override
+			public void onPause(@NonNull LifecycleOwner owner) {
+				Log.d(LOG_TAG, "ProcessLifecycleOwner ON_PAUSE");
+			}
+
+			@Override
+			public void onResume(@NonNull LifecycleOwner owner) {
+				Log.d(LOG_TAG, "ProcessLifecycleOwner ON_RESUME");
+			}
+		});
 
 		activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 		this.layout = new FrameLayout(activity); // create and add a new layout to Godot
 		return layout;
+	}
+
+	@Override
+	public void onMainPause() {
+		super.onMainPause();
+		Log.d(LOG_TAG, "onMainPause()");
+	}
+
+	@Override
+	public void onMainResume() {
+		super.onMainResume();
+		Log.d(LOG_TAG, "onMainResume()");
 	}
 
 	/*** UNSUPPORTED METHODS ***/
