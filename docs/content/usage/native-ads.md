@@ -50,6 +50,21 @@ $Admob.show_native_ad()
 $Admob.hide_native_ad(ad_info.get_ad_id())
 ```
 
+## <img src="../images/icon.png" width="18"> Hidden Ads
+
+Native ads can contain video. This section describes what happens to a video while its ad is hidden after `hide_native_ad()`, while its bound `Control` is hidden, and while the app is in the background. Android only for now.
+
+**Stopping a video.**
+The SDK ignores pause() without custom controls, so a hidden ad's playing view is detached instead.
+
+**Resuming.**
+The plugin resumes a video only when no hide reason remains, and only if the plugin stopped it. 
+
+**App background.**
+Godot's onMainPause(0 hides the ad at once, because the process lifecycle reports the background late.
+
+Test with Google's native video demo ad unit for Android, `ca-app-pub-3940256099942544/1044960115`.
+
 ## <img src="../images/icon.png" width="18"> Removing
 
 Call `remove_native_ad()` to unload a native ad and free its resources. This also automatically detaches the ad from its bound control.
@@ -115,6 +130,8 @@ Controls how icon and image assets are scaled inside their native `ImageView` (`
 - **`set_native_return_urls_for_image_assets(true)`** — The SDK returns image asset URLs instead of pre-fetched drawables, letting you download and manage images yourself.
 - **`set_native_request_multiple_images(true)`** — The SDK may return multiple images for a single asset slot. By default only one image per slot is returned.
 - **`set_native_disable_validator(true)`** — Suppresses SDK validator warnings about missing view bindings. Useful in test or custom-layout scenarios.
+- **`set_native_video_start_muted(false)`** — Starts native video with sound. The default is `true`, the SDK default.
+- **`set_native_video_custom_controls_requested(true)`** — Requests custom video controls. Google grants them only for some inventory.
 
 ## <img src="../images/icon.png" width="18"> Signals
 

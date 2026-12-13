@@ -26,6 +26,7 @@ import com.google.android.gms.ads.nativead.NativeAdView;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 
+import org.godotengine.plugin.admob.NativeVideoLifecycle.Reason;
 import org.godotengine.plugin.admob.model.AdmobAdInfo;
 import org.godotengine.plugin.admob.model.LoadAdRequest;
 
@@ -72,6 +73,8 @@ public class Native {
 	private int lastW = -1;
 	private int lastH = -1;
 	private boolean lastVisible = true;
+
+	private final NativeVideoLifecycle lifecycle = new NativeVideoLifecycle(this::stopVideo, this::resumeVideo);
 
 
 	Native(AdmobAdInfo adInfo, Activity activity, FrameLayout layout, NativeListener listener) {
@@ -190,7 +193,7 @@ public class Native {
 			return;
 		}
 		activity.runOnUiThread(() -> {
-			container.setVisibility(View.VISIBLE);
+			setHidden(Reason.API, false);
 		});
 	}
 
@@ -198,7 +201,15 @@ public class Native {
 		if (container == null) {
 			return;
 		}
-		activity.runOnUiThread(() -> container.setVisibility(View.GONE));
+		activity.runOnUiThread(() -> setHidden(Reason.API, true));
+	}
+
+	/** Updates the lifecycle model, then shows the container only while the model says the ad is visible. */
+	void setHidden(Reason reason, boolean hidden) {
+		lifecycle.setHidden(reason, hidden);
+		if (container != null) {
+			container.setVisibility(lifecycle.isVisible() ? View.VISIBLE : View.GONE);
+		}
 	}
 
 	public void remove() {
@@ -281,7 +292,7 @@ public class Native {
 			layoutParams.topMargin = yPx;
 			layoutParams.width = widthPx > 0 ? widthPx : FrameLayout.LayoutParams.WRAP_CONTENT;
 			layoutParams.height = heightPx > 0 ? heightPx : FrameLayout.LayoutParams.WRAP_CONTENT;
-			container.setVisibility(visible ? View.VISIBLE : View.GONE);
+			setHidden(Reason.CONTROL, !visible);
 			layout.updateViewLayout(container, layoutParams);
 		});
 	}
@@ -332,21 +343,25 @@ public class Native {
 			@Override
 			public void onVideoStart() {
 				logVideoCallback("onVideoStart");
+				lifecycle.onPlaying(true);
 			}
 
 			@Override
 			public void onVideoPlay() {
 				logVideoCallback("onVideoPlay");
+				lifecycle.onPlaying(true);
 			}
 
 			@Override
 			public void onVideoPause() {
 				logVideoCallback("onVideoPause");
+				lifecycle.onPlaying(false);
 			}
 
 			@Override
 			public void onVideoEnd() {
 				logVideoCallback("onVideoEnd");
+				lifecycle.onPlaying(false);
 			}
 
 			@Override
@@ -359,6 +374,24 @@ public class Native {
 	private void logVideoCallback(String callback) {
 		Log.d(LOG_TAG, String.format("%s: SDK video callback %s on thread %s", adId, callback,
 				Thread.currentThread().getName()));
+	}
+
+	private void stopVideo() {
+		VideoController controller = videoController();
+		if (controller.isCustomControlsEnabled()) {
+			controller.pause();
+		} else {
+			container.removeView(adView);
+		}
+	}
+
+	private void resumeVideo() {
+		VideoController controller = videoController();
+		if (controller.isCustomControlsEnabled()) {
+			controller.play();
+		} else {
+			container.addView(adView);
+		}
 	}
 
 }
