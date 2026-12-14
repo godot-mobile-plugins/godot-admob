@@ -15,11 +15,16 @@ import androidx.annotation.NonNull;
 import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdLoader;
 import com.google.android.gms.ads.LoadAdError;
+import com.google.android.gms.ads.MediaContent;
 import com.google.android.gms.ads.ResponseInfo;
+import com.google.android.gms.ads.VideoController;
 import com.google.android.gms.ads.nativead.MediaView;
 import com.google.android.gms.ads.nativead.NativeAd;
 import com.google.android.gms.ads.nativead.NativeAdOptions;
 import com.google.android.gms.ads.nativead.NativeAdView;
+
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 
 import org.godotengine.plugin.admob.model.AdmobAdInfo;
 import org.godotengine.plugin.admob.model.LoadAdRequest;
@@ -149,6 +154,7 @@ public class Native {
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		adView = (NativeAdView) inflater.inflate(R.layout.native_ad, layout, false);
 		bindNativeAd(adView, nativeAd);
+		registerVideoCallbacks();
 
 		container = new FrameLayout(activity);
 
@@ -278,6 +284,119 @@ public class Native {
 			container.setVisibility(visible ? View.VISIBLE : View.GONE);
 			layout.updateViewLayout(container, layoutParams);
 		});
+	}
+
+	/** Measurement only: the SDK's playback position in milliseconds, read on the UI thread, or -1. */
+	int debugPositionMs() {
+		FutureTask<Integer> read = new FutureTask<>(() -> {
+			MediaContent content = nativeAd == null ? null : nativeAd.getMediaContent();
+			return content == null ? -1 : Math.round(content.getCurrentTime() * 1000);
+		});
+		activity.runOnUiThread(read);
+		try {
+			return read.get(200, TimeUnit.MILLISECONDS);
+		} catch (Exception e) {
+			return -1;
+		}
+	}
+
+	/** Measurement only: calls VideoController.play() or pause() the way a game would. */
+	void debugControl(boolean play) {
+		activity.runOnUiThread(() -> {
+			VideoController controller = videoController();
+			if (controller == null) {
+				return;
+			}
+			Log.d(LOG_TAG, String.format("%s: VideoController.%s(), custom controls enabled: %b", adId,
+					play ? "play" : "pause", controller.isCustomControlsEnabled()));
+			if (play) {
+				controller.play();
+			} else {
+				controller.pause();
+			}
+		});
+	}
+
+	private VideoController videoController() {
+		MediaContent content = nativeAd == null ? null : nativeAd.getMediaContent();
+		return content == null ? null : content.getVideoController();
+	}
+
+	/** Measurement only: logs every raw SDK video callback. Logcat adds the timestamp. */
+	private void registerVideoCallbacks() {
+		VideoController controller = videoController();
+		if (controller == null) {
+			return;
+		}
+		controller.setVideoLifecycleCallbacks(new VideoController.VideoLifecycleCallbacks() {
+			@Override
+			public void onVideoStart() {
+				logVideoCallback("onVideoStart");
+			}
+
+			@Override
+			public void onVideoPlay() {
+				logVideoCallback("onVideoPlay");
+			}
+
+			@Override
+			public void onVideoPause() {
+				logVideoCallback("onVideoPause");
+			}
+
+			@Override
+			public void onVideoEnd() {
+				logVideoCallback("onVideoEnd");
+			}
+
+			@Override
+			public void onVideoMute(boolean muted) {
+				logVideoCallback("onVideoMute(" + muted + ")");
+			}
+		});
+	}
+
+	private void logVideoCallback(String callback) {
+		Log.d(LOG_TAG, String.format("%s: SDK video callback %s on thread %s", adId, callback,
+				Thread.currentThread().getName()));
+	}
+
+	/** Measurement only: the background window's first and last playback positions in milliseconds, or -1. */
+	private volatile int backgroundStartMs = -1;
+	private volatile int backgroundEndMs = -1;
+	private int backgroundWindow;
+
+	/**
+	 * Measurement only: reads the playback position settleMs after the app leaves and again windowMs later, on
+	 * the UI thread, which keeps running while Godot is paused. A later window cancels an earlier one.
+	 */
+	void debugStartBackgroundWindow(int settleMs, int windowMs) {
+		activity.runOnUiThread(() -> {
+			int window = ++backgroundWindow;
+			backgroundStartMs = -1;
+			backgroundEndMs = -1;
+			android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+			handler.postDelayed(() -> {
+				if (window == backgroundWindow) {
+					backgroundStartMs = positionMsOnUiThread();
+				}
+			}, settleMs);
+			handler.postDelayed(() -> {
+				if (window == backgroundWindow) {
+					backgroundEndMs = positionMsOnUiThread();
+				}
+			}, settleMs + windowMs);
+		});
+	}
+
+	/** Measurement only: the background window's last position if end is true, else its first, or -1. */
+	int debugBackgroundPositionMs(boolean end) {
+		return end ? backgroundEndMs : backgroundStartMs;
+	}
+
+	private int positionMsOnUiThread() {
+		MediaContent content = nativeAd == null ? null : nativeAd.getMediaContent();
+		return content == null ? -1 : Math.round(content.getCurrentTime() * 1000);
 	}
 
 }
