@@ -37,6 +37,7 @@ import com.google.android.ump.UserMessagingPlatform;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.godotengine.godot.Dictionary;
 import org.godotengine.godot.Godot;
@@ -44,6 +45,7 @@ import org.godotengine.godot.plugin.GodotPlugin;
 import org.godotengine.godot.plugin.SignalInfo;
 import org.godotengine.godot.plugin.UsedByGodot;
 
+import org.godotengine.plugin.admob.NativeVideoLifecycle.Reason;
 import org.godotengine.plugin.admob.mediation.PrivacySettings;
 import org.godotengine.plugin.admob.model.AdmobConfiguration;
 import org.godotengine.plugin.admob.model.AdmobAdError;
@@ -174,7 +176,7 @@ public class AdmobPlugin extends GodotPlugin {
 		super(godot);
 
 		bannerAds = new HashMap<>();
-		nativeAds = new HashMap<>();
+		nativeAds = new ConcurrentHashMap<>();
 		interstitialAds = new HashMap<>();
 		rewardedAds = new HashMap<>();
 		rewardedInterstitialAds = new HashMap<>();
@@ -1144,12 +1146,18 @@ public class AdmobPlugin extends GodotPlugin {
 	public void onMainPause() {
 		super.onMainPause();
 		Log.d(LOG_TAG, "onMainPause()");
+		for (Native ad : nativeAds.values()) {
+			ad.setHidden(Reason.BACKGROUND, true);
+		}
 	}
 
 	@Override
 	public void onMainResume() {
 		super.onMainResume();
 		Log.d(LOG_TAG, "onMainResume()");
+		for (Native ad : nativeAds.values()) {
+			ad.setHidden(Reason.BACKGROUND, false);
+		}
 	}
 
 	/*** UNSUPPORTED METHODS ***/
