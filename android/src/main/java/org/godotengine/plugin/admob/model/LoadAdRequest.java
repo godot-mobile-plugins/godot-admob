@@ -10,6 +10,7 @@ import android.widget.ImageView;
 
 import com.google.ads.mediation.admob.AdMobAdapter;
 import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.VideoOptions;
 import com.google.android.gms.ads.mediation.Adapter;
 import com.google.android.gms.ads.nativead.NativeAdOptions;
 import com.google.android.gms.ads.rewarded.ServerSideVerificationOptions;
@@ -57,6 +58,8 @@ public class LoadAdRequest {
 	private static final String NATIVE_AD_CHOICES_PLACEMENT_PROPERTY = "native_ad_choices_placement";
 	private static final String NATIVE_IMAGE_SCALE_TYPE_PROPERTY = "native_image_scale_type";
 	private static final String NATIVE_DISABLE_VALIDATOR_PROPERTY = "native_disable_validator";
+	private static final String NATIVE_VIDEO_START_MUTED_PROPERTY = "native_video_start_muted";
+	private static final String NATIVE_VIDEO_CUSTOM_CONTROLS_PROPERTY = "native_video_custom_controls_requested";
 
 	private Dictionary data;
 
@@ -155,7 +158,37 @@ public class LoadAdRequest {
 			builder.setAdChoicesPlacement(parseAdChoicesPlacement(placement));
 		}
 
+		// Native video options (#91)
+		if (hasNativeVideoOptions()) {
+		}
+
 		return builder.build();
+	}
+
+	/** Returns true when the caller set any native video option. */
+	public boolean hasNativeVideoOptions() {
+		return data.containsKey(NATIVE_VIDEO_START_MUTED_PROPERTY)
+				|| data.containsKey(NATIVE_VIDEO_CUSTOM_CONTROLS_PROPERTY);
+	}
+
+	/** Builds the native video options. Unset values keep the SDK defaults. */
+	public VideoOptions createNativeVideoOptions() {
+		return new VideoOptions.Builder()
+				.setStartMuted(isNativeVideoStartMuted())
+				.setCustomControlsRequested(isNativeVideoCustomControlsRequested())
+				.build();
+	}
+
+	/** Whether native video starts muted: true, the SDK default, when the caller did not set it. */
+	public boolean isNativeVideoStartMuted() {
+		return !data.containsKey(NATIVE_VIDEO_START_MUTED_PROPERTY)
+				|| (boolean) data.get(NATIVE_VIDEO_START_MUTED_PROPERTY);
+	}
+
+	/** Whether custom video controls are requested: false when not set. */
+	public boolean isNativeVideoCustomControlsRequested() {
+		return data.containsKey(NATIVE_VIDEO_CUSTOM_CONTROLS_PROPERTY)
+				&& (boolean) data.get(NATIVE_VIDEO_CUSTOM_CONTROLS_PROPERTY);
 	}
 
 	/**
