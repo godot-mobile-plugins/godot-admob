@@ -4,7 +4,10 @@
 
 package org.godotengine.plugin.admob.model;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -13,6 +16,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.google.android.gms.ads.VideoOptions;
 import com.google.android.gms.ads.nativead.NativeAdOptions;
 
 import org.godotengine.godot.Dictionary;
@@ -442,6 +446,31 @@ public class LoadAdRequestCreateNativeAdOptionsTest {
 						.createNativeAdOptions();
 				verify(capturedBuilder(builderMock)).setAdChoicesPlacement(anyInt());
 			}
+		}
+	}
+
+	// -- video options (#91): unset options keep the SDK defaults ----------------
+
+	@Test
+	void createNativeAdOptions_noVideoKeys_leavesSdkVideoDefaults() {
+		try (MockedConstruction<NativeAdOptions.Builder> builderMock = openBuilderMock()) {
+			LoadAdRequest request = new LoadAdRequest(AdRequestFixtures.minimalNativeRequest());
+			request.createNativeAdOptions();
+			verify(capturedBuilder(builderMock), never()).setVideoOptions(any());
+			assertTrue(request.isNativeVideoStartMuted());
+			assertFalse(request.isNativeVideoCustomControlsRequested());
+		}
+	}
+
+	@Test
+	void createNativeAdOptions_startMutedFalse_setsVideoOptions() {
+		Dictionary data = AdRequestFixtures.minimalNativeRequest();
+		data.put("native_video_start_muted", false);
+		try (MockedConstruction<NativeAdOptions.Builder> builderMock = openBuilderMock()) {
+			LoadAdRequest request = new LoadAdRequest(data);
+			request.createNativeAdOptions();
+			verify(capturedBuilder(builderMock)).setVideoOptions(any(VideoOptions.class));
+			assertFalse(request.isNativeVideoStartMuted());
 		}
 	}
 }
