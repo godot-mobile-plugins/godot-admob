@@ -98,6 +98,8 @@ const DATA_KEY_NATIVE_REQUEST_MULTIPLE_IMAGES := &"native_request_multiple_image
 const DATA_KEY_NATIVE_AD_CHOICES_PLACEMENT := &"native_ad_choices_placement"
 const DATA_KEY_NATIVE_IMAGE_SCALE_TYPE := &"native_image_scale_type"
 const DATA_KEY_NATIVE_DISABLE_VALIDATOR := &"native_disable_validator"
+const DATA_KEY_NATIVE_VIDEO_START_MUTED := &"native_video_start_muted"
+const DATA_KEY_NATIVE_VIDEO_CUSTOM_CONTROLS_REQUESTED := &"native_video_custom_controls_requested"
 
 const DEFAULT_DATA: Dictionary = {
 	DATA_KEY_KEYWORDS: [],
@@ -326,6 +328,32 @@ func set_native_disable_validator(a_value: bool) -> LoadAdRequest:
 
 func get_native_disable_validator() -> bool:
 	return _data[DATA_KEY_NATIVE_DISABLE_VALIDATOR] if _data.has(DATA_KEY_NATIVE_DISABLE_VALIDATOR) else false
+
+
+## Whether native video ads start muted. Defaults to true, the SDK default.
+## Has no effect when used for non-native ad types.
+func set_native_video_start_muted(a_value: bool) -> LoadAdRequest:
+	_data[DATA_KEY_NATIVE_VIDEO_START_MUTED] = a_value
+	return self
+
+
+func get_native_video_start_muted() -> bool:
+	return _data[DATA_KEY_NATIVE_VIDEO_START_MUTED] if _data.has(DATA_KEY_NATIVE_VIDEO_START_MUTED) else true
+
+
+## Requests custom video controls. Google grants them only for some inventory.
+## Has no effect when used for non-native ad types.
+func set_native_video_custom_controls_requested(a_value: bool) -> LoadAdRequest:
+	_data[DATA_KEY_NATIVE_VIDEO_CUSTOM_CONTROLS_REQUESTED] = a_value
+	return self
+
+
+func get_native_video_custom_controls_requested() -> bool:
+	return (
+		_data[DATA_KEY_NATIVE_VIDEO_CUSTOM_CONTROLS_REQUESTED]
+		if _data.has(DATA_KEY_NATIVE_VIDEO_CUSTOM_CONTROLS_REQUESTED)
+		else false
+	)
 
 
 func get_raw_data() -> Dictionary:
