@@ -18,6 +18,8 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.collection.ArraySet;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ProcessLifecycleOwner;
 
 import com.google.android.gms.ads.AdError;
@@ -35,6 +37,7 @@ import com.google.android.ump.UserMessagingPlatform;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.godotengine.godot.Dictionary;
 import org.godotengine.godot.Godot;
@@ -42,6 +45,7 @@ import org.godotengine.godot.plugin.GodotPlugin;
 import org.godotengine.godot.plugin.SignalInfo;
 import org.godotengine.godot.plugin.UsedByGodot;
 
+import org.godotengine.plugin.admob.NativeVideoLifecycle.Reason;
 import org.godotengine.plugin.admob.mediation.PrivacySettings;
 import org.godotengine.plugin.admob.model.AdmobConfiguration;
 import org.godotengine.plugin.admob.model.AdmobAdError;
@@ -172,7 +176,7 @@ public class AdmobPlugin extends GodotPlugin {
 		super(godot);
 
 		bannerAds = new HashMap<>();
-		nativeAds = new HashMap<>();
+		nativeAds = new ConcurrentHashMap<>();
 		interstitialAds = new HashMap<>();
 		rewardedAds = new HashMap<>();
 		rewardedInterstitialAds = new HashMap<>();
@@ -952,6 +956,28 @@ public class AdmobPlugin extends GodotPlugin {
 	}
 
 	@UsedByGodot
+	public int debug_native_video_position_ms(String adId) {
+		Native ad = nativeAds.get(adId);
+		return ad == null ? -1 : ad.debugPositionMs();
+	}
+
+	@UsedByGodot
+	public void debug_native_video_pause(String adId) {
+		Native ad = nativeAds.get(adId);
+		if (ad != null) {
+			ad.debugControl(false);
+		}
+	}
+
+	@UsedByGodot
+	public void debug_native_video_play(String adId) {
+		Native ad = nativeAds.get(adId);
+		if (ad != null) {
+			ad.debugControl(true);
+		}
+	}
+
+	@UsedByGodot
 	public void load_consent_form() {
 		Log.d(LOG_TAG, "load_consent_form()");
 		activity.runOnUiThread(() -> {
@@ -1098,10 +1124,56 @@ public class AdmobPlugin extends GodotPlugin {
 			}
 		});
 		ProcessLifecycleOwner.get().getLifecycle().addObserver(appOpenAdManager);
+		// Measurement only: logs the process lifecycle's pause and resume, to compare with onMainPause().
+		ProcessLifecycleOwner.get().getLifecycle().addObserver(new DefaultLifecycleObserver() {
+			@Override
+			public void onPause(@NonNull LifecycleOwner owner) {
+				Log.d(LOG_TAG, "ProcessLifecycleOwner ON_PAUSE");
+			}
+
+			@Override
+			public void onResume(@NonNull LifecycleOwner owner) {
+				Log.d(LOG_TAG, "ProcessLifecycleOwner ON_RESUME");
+			}
+		});
 
 		activity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
 		this.layout = new FrameLayout(activity); // create and add a new layout to Godot
 		return layout;
+	}
+
+	@Override
+	public void onMainPause() {
+		super.onMainPause();
+		Log.d(LOG_TAG, "onMainPause()");
+		for (Native ad : nativeAds.values()) {
+			ad.setHidden(Reason.BACKGROUND, true);
+		}
+	}
+
+	@Override
+	public void onMainResume() {
+		super.onMainResume();
+		Log.d(LOG_TAG, "onMainResume()");
+		for (Native ad : nativeAds.values()) {
+			ad.setHidden(Reason.BACKGROUND, false);
+		}
+	}
+
+	/** Measurement only: starts a settled window that reads the playback position while the app is away. */
+	@UsedByGodot
+	public void debug_native_video_background_window(String adId, int settleMs, int windowMs) {
+		Native ad = nativeAds.get(adId);
+		if (ad != null) {
+			ad.debugStartBackgroundWindow(settleMs, windowMs);
+		}
+	}
+
+	/** Measurement only: the background window's last position if end is true, else its first, or -1. */
+	@UsedByGodot
+	public int debug_native_video_background_position_ms(String adId, boolean end) {
+		Native ad = nativeAds.get(adId);
+		return ad == null ? -1 : ad.debugBackgroundPositionMs(end);
 	}
 
 	/*** UNSUPPORTED METHODS ***/
