@@ -5,17 +5,12 @@
 package org.godotengine.plugin.admob;
 
 import android.app.Activity;
-import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.view.Window;
-import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.annotation.Nullable;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.FullScreenContentCallback;
@@ -24,6 +19,7 @@ import com.google.android.gms.ads.ResponseInfo;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 
+import org.godotengine.godot.Godot;
 import org.godotengine.plugin.admob.model.AdmobAdInfo;
 import org.godotengine.plugin.admob.model.LoadAdRequest;
 
@@ -54,18 +50,21 @@ public class Interstitial {
 	private final LoadAdRequest loadRequest;
 	private final Activity activity;
 	private final InterstitialListener listener;
+	private final FullScreenWindowState windowState;
 
 	private InterstitialAd interstitialAd = null;
 
 	boolean firstLoad;
 
-	Interstitial(AdmobAdInfo adInfo, final Activity activity, final InterstitialListener listener) {
+	Interstitial(AdmobAdInfo adInfo, final Activity activity, @Nullable final Godot godot,
+			final InterstitialListener listener) {
 		this.adInfo = adInfo;
 		this.adId = adInfo.getAdId();
 		this.loadRequest = adInfo.getLoadAdRequest();
 
 		this.activity = activity;
 		this.listener = listener;
+		this.windowState = new FullScreenWindowState(godot);
 		this.firstLoad = true;
 	}
 
@@ -101,45 +100,29 @@ public class Interstitial {
 	void show() {
 		if (interstitialAd != null) {
 			activity.runOnUiThread(() -> {
-				Window window = activity.getWindow();
-
-				// Force Layout No Limits prevents the system from forcing the window within safe areas (cutouts/bars)
-				window.setFlags(
-						WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-						WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-				);
-
-				// Handle Display Cutout (API 28+) - explicitly allow drawing into the cutout area.
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-					WindowManager.LayoutParams layoutParams = window.getAttributes();
-					layoutParams.layoutInDisplayCutoutMode =
-							WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-					window.setAttributes(layoutParams);
-				}
-
-				// Use WindowCompat for Immersive Mode (API agnostic)
-				WindowCompat.setDecorFitsSystemWindows(window, false);
-				WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window,
-						window.getDecorView());
-				if (controller != null) {
-					// Hide system bars (status bar and navigation bar)
-					controller.hide(WindowInsetsCompat.Type.systemBars());
-					// Allow swipe to temporarily show bars
-					controller.setSystemBarsBehavior(
-							WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-				}
+				windowState.apply(activity.getWindow());
 
 				// Post the show call to the next UI loop to give the WindowManager time to apply the attribute changes
 				// before the AdMob SDK captures the window state
 				new Handler(Looper.getMainLooper()).post(() -> {
 					if (interstitialAd != null) {
 						interstitialAd.show(activity);
+					} else {
+						// The ad was removed before it could be shown
+						restoreWindow();
 					}
 				});
 			});
 		} else {
 			Log.w(LOG_TAG, "show(): interstitial not loaded");
 		}
+	}
+
+	/**
+	 * Restores the Godot activity's window after the interstitial ad is no longer displayed.
+	 */
+	private void restoreWindow() {
+		windowState.restore(activity.getWindow());
 	}
 
 	private void setAd(InterstitialAd interstitialAd) {
@@ -165,14 +148,17 @@ public class Interstitial {
 					public void onAdDismissedFullScreenContent() {
 						super.onAdDismissedFullScreenContent();
 						setAd(null);
+						restoreWindow();
 						Log.i(LOG_TAG, "interstitial ad dismissed full screen content");
+						// Interstitial ads are single-use. Don't load another ad here: the app decides
+						// whether and when to load the next one.
 						listener.onInterstitialClosed(Interstitial.this.adInfo);
-						load();
 					}
 
 					@Override
 					public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
 						super.onAdFailedToShowFullScreenContent(adError);
+						restoreWindow();
 						Log.e(LOG_TAG, "interstitial ad failed to show full screen content");
 						listener.onInterstitialFailedToShow(Interstitial.this.adInfo, adError);
 					}

@@ -18,6 +18,8 @@ signal banner_ad_opened(ad_info: AdInfo)
 signal banner_ad_closed(ad_info: AdInfo)
 signal interstitial_ad_loaded(ad_info: AdInfo, response_info: ResponseInfo)
 signal interstitial_ad_failed_to_load(ad_info: AdInfo, error_data: LoadAdError)
+## @deprecated: Interstitial ads are single-use and are no longer reloaded after they are dismissed, so this signal
+## is no longer emitted. Connect to [signal interstitial_ad_loaded] instead.
 signal interstitial_ad_refreshed(ad_info: AdInfo, response_info: ResponseInfo)
 signal interstitial_ad_impression(ad_info: AdInfo)
 signal interstitial_ad_clicked(ad_info: AdInfo)
@@ -60,6 +62,7 @@ signal consent_form_dismissed(error_data: FormError)
 signal consent_form_failed_to_load(error_data: FormError)
 signal consent_info_updated
 signal consent_info_update_failed(error_data: FormError)
+signal privacy_options_form_dismissed(error_data: FormError)
 signal tracking_authorization_granted
 signal tracking_authorization_denied
 
@@ -84,6 +87,8 @@ const MAXIMUM_CACHE_SIZE: int = 1000
 
 @export_category("General")
 ## The plugin will use real app and ad IDs if true; debug IDs will be used otherwise.
+## Can be changed at runtime: ads loaded after the change use the matching ad unit IDs and test device settings.
+## Ads that are already loaded aren't affected; remove and load them again to switch them.
 @export var is_real: bool:
 	set = set_is_real
 
@@ -293,8 +298,10 @@ var child_directed: AdmobConfig.TagForChildDirectedTreatment = AdmobConfig.TagFo
 	set = set_max_native_ad_cache
 
 @export_group("Cleanup After Ad Displayed")  # For single-use ad types. Banner ads are multi-use.
-## Cleanup cached interstitial ads after they are displayed. Interstitial ads are single-use.
-@export var remove_interstitial_ads_after_displayed: bool = false
+## Cleanup cached interstitial ads after they are displayed. Interstitial ads are single-use: load a new
+## interstitial ad after one is dismissed. When disabled, [method is_interstitial_ad_loaded] keeps returning
+## [code]true[/code] for an ad that has already been displayed, until [method remove_interstitial_ad] is called.
+@export var remove_interstitial_ads_after_displayed: bool = true
 
 ## Cleanup cached rewarded ads after they are displayed. Rewarded ads are single-use.
 @export var remove_rewarded_ads_after_displayed: bool = true
@@ -374,6 +381,12 @@ func _validate_property(property: Dictionary) -> void:
 
 
 func _ready() -> void:
+	_refresh_ad_ids()
+	_update_plugin()
+
+
+## Selects the ad unit IDs to use, based on the platform and [member is_real].
+func _refresh_ad_ids() -> void:
 	if OS.has_feature("ios"):
 		if is_real:
 			_banner_id = ios_real_banner_id
@@ -405,8 +418,6 @@ func _ready() -> void:
 			_app_open_id = android_debug_app_open_id
 			_native_id = android_debug_native_id
 
-	_update_plugin()
-
 
 func _exit_tree() -> void:
 	if _plugin_singleton:
@@ -437,8 +448,11 @@ func _update_plugin() -> void:
 		if Engine.has_singleton(PLUGIN_SINGLETON_NAME):
 			_plugin_singleton = Engine.get_singleton(PLUGIN_SINGLETON_NAME)
 			_connect_signals()
-		elif not Engine.is_editor_hint():
-			GmpLogger.log_error("%s singleton not found!" % PLUGIN_SINGLETON_NAME)
+		elif OS.has_feature("editor_runtime"):
+			# Run from the Godot editor: the mobile plugin can't be present, so only warn
+			GmpLogger.log_warn("%s singleton not found on this platform!" % PLUGIN_SINGLETON_NAME)
+		elif not OS.has_feature("editor"):
+			GmpLogger.log_error("%s singleton not found on this platform!" % PLUGIN_SINGLETON_NAME)
 
 
 func _connect_signals() -> void:
@@ -561,6 +575,8 @@ func _connect_signals() -> void:
 	_plugin_singleton.connect("consent_form_failed_to_load", _on_consent_form_failed_to_load)
 	_plugin_singleton.connect("consent_info_updated", _on_consent_info_updated)
 	_plugin_singleton.connect("consent_info_update_failed", _on_consent_info_update_failed)
+	if _plugin_singleton.has_signal("privacy_options_form_dismissed"):
+		_plugin_singleton.connect("privacy_options_form_dismissed", _on_privacy_options_form_dismissed)
 	if _plugin_singleton.has_signal("tracking_authorization_granted"):
 		_plugin_singleton.connect("tracking_authorization_granted", _on_tracking_authorization_granted)
 	if _plugin_singleton.has_signal("tracking_authorization_denied"):
@@ -586,7 +602,26 @@ func get_initialization_status() -> InitializationStatus:
 
 
 func set_is_real(a_value: bool) -> void:
+	if is_real == a_value:
+		return
+
 	is_real = a_value
+
+	# Before the node is ready, _ready() selects the ad unit IDs
+	if not is_node_ready():
+		return
+
+	_refresh_ad_ids()
+
+	# The request configuration registers this device as a test device when is_real is false. It is sent to the
+	# native plugin after initialization, so send it again for the new value.
+	if is_initialization_completed:
+		if auto_configure_on_initialize:
+			set_request_configuration()
+		else:
+			GmpLogger.log_warn(
+				"is_real changed after initialization. Call set_request_configuration() to update test device settings."
+			)
 
 
 func set_max_ad_content_rating(a_value: AdmobConfig.ContentRating) -> void:
@@ -1258,6 +1293,26 @@ func update_consent_info(a_parameters: ConsentRequestParameters = null) -> void:
 		_plugin_singleton.update_consent_info(a_parameters.get_raw_data())
 
 
+## Whether the user must be given a way to change their consent choices (UMP's privacy options requirement
+## status). Valid after consent_info_updated. When true, show an entry point (e.g. a settings row) that calls
+## show_privacy_options_form().
+func is_privacy_options_required() -> bool:
+	if _plugin_singleton == null:
+		GmpLogger.log_error("%s plugin not initialized" % PLUGIN_SINGLETON_NAME)
+	else:
+		return _plugin_singleton.is_privacy_options_required()
+	return false
+
+
+## Presents UMP's privacy options form, so the user can change their consent choices. Emits
+## privacy_options_form_dismissed when it closes.
+func show_privacy_options_form() -> void:
+	if _plugin_singleton == null:
+		GmpLogger.log_error("%s plugin not initialized" % PLUGIN_SINGLETON_NAME)
+	else:
+		_plugin_singleton.show_privacy_options_form()
+
+
 func reset_consent_info() -> void:
 	if _plugin_singleton == null:
 		GmpLogger.log_error("%s plugin not initialized" % PLUGIN_SINGLETON_NAME)
@@ -1534,6 +1589,10 @@ func _on_consent_info_updated() -> void:
 
 func _on_consent_info_update_failed(error_data: Dictionary) -> void:
 	consent_info_update_failed.emit(FormError.new(error_data))
+
+
+func _on_privacy_options_form_dismissed(error_data: Dictionary) -> void:
+	privacy_options_form_dismissed.emit(FormError.new(error_data))
 
 
 func _on_tracking_authorization_granted() -> void:

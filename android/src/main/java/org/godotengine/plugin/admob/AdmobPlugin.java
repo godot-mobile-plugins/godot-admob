@@ -55,6 +55,27 @@ import org.godotengine.plugin.admob.model.ConsentConfiguration;
 import org.godotengine.plugin.admob.model.LoadAdRequest;
 
 
+/**
+ * Godot Android plugin entry point.
+ *
+ * <p>Notes for plugin authors targeting Godot 4.8+:
+ * <ul>
+ *   <li>Lifecycle: {@code onMainCreate}, {@code onMain*} and the activity callbacks run on the
+ *       host (UI) thread; {@code onGodotSetupCompleted}, {@code onGodotMainLoopStarted} and
+ *       {@code onGodotTerminating} run on the render thread. Use {@code runOnHostThread} /
+ *       {@code runOnRenderThread} to switch.</li>
+ *   <li>{@code Godot.alert()} (and {@code OS.alert()} from GDScript) now blocks the render thread
+ *       until the dialog is dismissed. Do not call it from the render thread, and expect frame
+ *       rendering to pause while it is shown.</li>
+ *   <li>Remote dependencies returned by the editor plugin's {@code _get_android_dependencies()}
+ *       are resolved inside the export project's {@code fusedDepsLib} module
+ *       (com.android.fused-library), not in the app module. Only {@code platform()} /
+ *       {@code enforcedPlatform()} entries stay in the app module.</li>
+ *   <li>With the "gradle_build/minification" export option, R8 keeps every GodotPlugin subclass
+ *       and every {@code @UsedByGodot} member. Anything else reached via reflection needs a rule
+ *       in {@code android/config/consumer-rules.pro}.</li>
+ * </ul>
+ */
 public class AdmobPlugin extends GodotPlugin {
 	public static final String CLASS_NAME = AdmobPlugin.class.getSimpleName();
 	static final String LOG_TAG = "godot::" + CLASS_NAME;
@@ -123,6 +144,7 @@ public class AdmobPlugin extends GodotPlugin {
 	static final String SIGNAL_CONSENT_FORM_DISMISSED = "consent_form_dismissed";
 	static final String SIGNAL_CONSENT_INFO_UPDATED = "consent_info_updated";
 	static final String SIGNAL_CONSENT_INFO_UPDATE_FAILED = "consent_info_update_failed";
+	static final String SIGNAL_PRIVACY_OPTIONS_FORM_DISMISSED = "privacy_options_form_dismissed";
 
 	private static final String PREFS_NAME = "godot_admob_settings";
 	private static final String PREF_KEY_AD_VOLUME = "ad_volume";
@@ -257,6 +279,7 @@ public class AdmobPlugin extends GodotPlugin {
 
 		signals.add(new SignalInfo(SIGNAL_CONSENT_INFO_UPDATED));
 		signals.add(new SignalInfo(SIGNAL_CONSENT_INFO_UPDATE_FAILED, Dictionary.class));
+		signals.add(new SignalInfo(SIGNAL_PRIVACY_OPTIONS_FORM_DISMISSED, Dictionary.class));
 
 		return signals;
 	}
@@ -570,7 +593,7 @@ public class AdmobPlugin extends GodotPlugin {
 				String adId = loadAdRequest.generateAdId(++interstitialAdIdSequence);
 
 				AdmobAdInfo adInfo = new AdmobAdInfo(adId, loadAdRequest);
-				Interstitial ad = new Interstitial(adInfo, activity, new InterstitialListener() {
+				Interstitial ad = new Interstitial(adInfo, activity, getGodot(), new InterstitialListener() {
 					@Override
 					public void onInterstitialLoaded(AdmobAdInfo adInfo, ResponseInfo responseInfo) {
 						emitSignal(SIGNAL_INTERSTITIAL_AD_LOADED, adInfo.buildRawData(),
@@ -1018,6 +1041,25 @@ public class AdmobPlugin extends GodotPlugin {
 							requestConsentError.getMessage()));
 				}
 		);
+	}
+
+	@UsedByGodot
+	public boolean is_privacy_options_required() {
+		ConsentInformation.PrivacyOptionsRequirementStatus status =
+				UserMessagingPlatform.getConsentInformation(activity).getPrivacyOptionsRequirementStatus();
+		Log.d(LOG_TAG, String.format("is_privacy_options_required(): %s", status));
+		return status == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+	}
+
+	@UsedByGodot
+	public void show_privacy_options_form() {
+		Log.d(LOG_TAG, "show_privacy_options_form()");
+		activity.runOnUiThread(() -> {
+			UserMessagingPlatform.showPrivacyOptionsForm(activity,
+					(ConsentForm.OnConsentFormDismissedListener) formError -> {
+						emitSignal(SIGNAL_PRIVACY_OPTIONS_FORM_DISMISSED, GodotConverter.convert(formError));
+					});
+		});
 	}
 
 	@UsedByGodot

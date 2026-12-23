@@ -31,12 +31,12 @@ Register listeners for one or more signals of the `Admob` node. Signals are grou
 |---|---|
 | `interstitial_ad_loaded(ad_info: AdInfo, response_info: ResponseInfo)` | The interstitial ad was loaded successfully and is ready to be shown. |
 | `interstitial_ad_failed_to_load(ad_info: AdInfo, error_data: LoadAdError)` | The interstitial ad failed to load. Inspect `error_data` for the error code and message. |
-| `interstitial_ad_refreshed(ad_info: AdInfo, response_info: ResponseInfo)` | The interstitial ad was refreshed with a new creative. |
+| `interstitial_ad_refreshed(ad_info: AdInfo, response_info: ResponseInfo)` | **Deprecated.** No longer emitted: interstitial ads are single-use and aren't reloaded after they are dismissed. Use `interstitial_ad_loaded` instead. |
 | `interstitial_ad_impression(ad_info: AdInfo)` | The interstitial ad recorded an impression. |
 | `interstitial_ad_clicked(ad_info: AdInfo)` | The user tapped the interstitial ad. |
 | `interstitial_ad_showed_full_screen_content(ad_info: AdInfo)` | The interstitial ad was displayed and is covering the full screen. |
 | `interstitial_ad_failed_to_show_full_screen_content(ad_info: AdInfo, error_data: AdError)` | The interstitial ad failed to display. Inspect `error_data` for the reason. |
-| `interstitial_ad_dismissed_full_screen_content(ad_info: AdInfo)` | The user dismissed the interstitial ad and has returned to the app. |
+| `interstitial_ad_dismissed_full_screen_content(ad_info: AdInfo)` | The user dismissed the interstitial ad and has returned to the app. The ad can't be shown again: call `load_interstitial_ad()` to load the next one. |
 
 ## Rewarded Ads
 
@@ -100,3 +100,4 @@ These signals are emitted during the User Messaging Platform (UMP) consent flow,
 | `consent_form_loaded` | The consent form was loaded and is ready to be displayed. |
 | `consent_form_failed_to_load(error_data: FormError)` | The consent form failed to load. Inspect `error_data` for the reason. |
 | `consent_form_dismissed(error_data: FormError)` | The user dismissed the consent form. If the user made a selection, `error_data` will be empty; otherwise it will contain the reason for dismissal. |
+| `privacy_options_form_dismissed(error_data: FormError)` | The privacy options form closed. `error_data` is empty unless it failed to present. |

@@ -35,13 +35,13 @@ This creates:
 
 ## Release Checklist
 
-- [ ] Update version in `common/config/config.properties`
+- [ ] Update version in `common/config/plugin.properties`
 - [ ] Update versions in issue templates (`.github/ISSUE_TEMPLATE`)
 - [ ] Test on both platforms
 - [ ] Build release archives
 - [ ] Create GitHub release
 - [ ] Upload archives to release & publish
-- [ ] Close GitHub milestone
+- [ ] Close GitHub milestone (creates a draft release with the archives and `gmp-release.json`)
 - [ ] Post GitHub announcement
 - [ ] Update Asset Library listing
 - [ ] Update Asset Store listing

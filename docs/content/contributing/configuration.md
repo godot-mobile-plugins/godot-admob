@@ -54,7 +54,7 @@ The `common/config/godot.properties` file contains core Godot version settings:
 
 ```properties
 # Godot configuration
-godotVersion=4.6                  # Target Godot version
+godotVersion=4.8                  # Target Godot version
 godotReleaseType=stable           # Release type: stable, dev6, beta3, rc1, etc.
 ```
 
@@ -68,6 +68,12 @@ root.extra.anotherProperty=property value
 
 # Extra Gradle scripts applied to the root project only
 root.gradle.another=another.gradle.kts
+
+# Run the headless Godot integration tests (default: false when absent)
+integrationTests.enabled=true
+
+# GMP Menu release bundled into addons/GMPShared/menu/ (empty: no menu)
+gmpMenuVersion=2.0
 ```
 
 Per-module extra properties and scripts are configured in each module's own `*-build.properties` file (see [Build Customization](#build-customization) below).
@@ -80,6 +86,8 @@ Per-module extra properties and scripts are configured in each module's own `*-b
 | `pluginVersion` | Semantic version for releases |
 | `godotVersion` | Must match your target Godot version |
 | `godotReleaseType` | Determines which Godot binary to download |
+| `integrationTests.enabled` | Whether `:addon:runIntegrationTests` runs the headless Godot integration tests (see [Testing](testing.md#integration-tests-headless-godot)) |
+| `gmpMenuVersion` | [GMP Menu](https://github.com/godot-mobile-plugins/gmp-menu) release bundled with the addon |
 
 ## <img src="../images/icon.png" width="20"> Build Customization
 
@@ -127,6 +135,12 @@ Plugin-specific build customizations can be configured in the following files.
 
 Each `extra.*` key sets a Gradle extra property on the corresponding module's project. Each `gradle.*` key applies the named Gradle script file to that module via `project.apply(from = …)`. Extra scripts are resolved relative to the repository root.
 
+### GMP Menu
+
+The addon ships the GMP Menu editor plugin in `addons/GMPShared/menu/`. It is not part of this repository: the `downloadGmpMenu` task downloads `GmpMenu-v<gmpMenuVersion>.zip` from the [gmp-menu releases](https://github.com/godot-mobile-plugins/gmp-menu/releases), and `installGmpMenu` extracts it into the addon output whenever the GDScript is generated. The release includes `gmp.json`, the plugin catalog the menu shows when the Godot editor is offline.
+
+To update the menu, change `gmpMenuVersion` in `common/config/build.properties`. Downloaded archives are cached in `addon/gmp-menu/`; delete an archive to download it again. When the Admob plugin is enabled in the editor, it also enables the GMP Menu.
+
 ## <img src="../images/icon.png" width="20"> Local Configuration
 
 Create `common/local.properties` to configure machine-specific paths. This file is gitignored and must be created locally.
@@ -166,6 +180,26 @@ lib.dir=/path/to/your/shared/aar
 
 When `lib.dir` is not set, the build uses the `android/libs/` directory. The path supports `~` and environment variable expansion.
 
+### Godot Editor Directory (integration tests - optional)
+
+The integration tests download the Godot editor for the version in `common/config/godot.properties` into `addon/godot-editor/`. To keep one cached copy for several plugin projects, set `godot.editor.dir` in `local.properties`:
+
+```properties
+# Cache the Godot editor used by the integration tests outside the project
+godot.editor.dir=/path/to/your/shared/godot-editor
+```
+
+The editor is stored in a `<version>-<releaseType>/<platform>/` subdirectory, so different Godot versions can be cached side by side.
+
+### GMP Menu Directory (optional)
+
+The GMP Menu release archives are cached in `addon/gmp-menu/`. To share them across plugin projects, set `gmp.menu.dir` in `local.properties`:
+
+```properties
+# Cache the GMP Menu release archives outside the project
+gmp.menu.dir=/path/to/your/shared/gmp-menu
+```
+
 !!! note
     The Godot headers directory must contain a `GODOT_VERSION` file whose content matches the `godotVersion` property in `common/config/godot.properties`. The `downloadGodotHeaders` Gradle task creates this file automatically when it downloads the headers. If the directory already exists but contains a different version, the build will fail with a clear error message - run `./script/build_ios.sh -gG` to remove the old directory and re-download the correct version.
 
@@ -175,7 +209,7 @@ The `ios/config/ios.properties` file contains iOS-specific settings:
 
 ```properties
 # iOS deployment target
-platform_version=14.3
+platform_version=15.0
 
 # Swift language version (required - must match your Xcode project)
 swift_version=5.9

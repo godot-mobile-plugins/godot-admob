@@ -16,14 +16,20 @@ Thank you for your interest in contributing to the Godot AdMob Plugin! This guid
 │   ├-- ?.gradle.kts                         # Any extra addon-specific Gradle configuration (configured in
 │   │                                        # addon/config/addon-build.properties) for the plugin goes here
 │   ├-- build/
-│   │   └-- output/                          # Generated GDScript code
+│   │   ├-- output/                          # Generated GDScript code
+│   │   ├-- integration-test/project/        # Assembled headless Godot test project (generated)
+│   │   └-- test-results/integrationTest/    # Integration test JUnit XML results
+│   ├-- godot-editor/                        # Downloaded Godot editor for integration tests (gitignored;
+│   │                                        # default location; configurable via local.properties)
 │   │
 │   ├-- config/
-│   │   └-- addon-build.properties           # Gradle build customization for addon module
+│   │   ├-- addon-build.properties           # Gradle build customization for addon module
+│   │   └-- mediation.gradle.kts             # Fills the mediation network tokens in MediationNetwork.gd
 │   │
 │   └-- src/
 │       ├-- main                             # Main GDScript templates
-│       └-- shared                           # GDScript templates in common with other plugins, if any
+│       ├-- shared                           # GDScript templates in common with other plugins, if any
+│       └-- test/integration/                # Headless Godot integration tests (runner + test suites)
 │
 ├-- android/                               # Android platform module
 │   ├-- android-build.gradle.kts             # Android build configuration
@@ -34,7 +40,9 @@ Thank you for your interest in contributing to the Godot AdMob Plugin! This guid
 │   │   └-- outputs/                         # Generated Android AAR files
 │   │
 │   ├-- config/
-│   │   └-- android-build.properties         # Gradle build customization for android module
+│   │   ├-- android-build.properties         # Gradle build customization for android module
+│   │   ├-- consumer-rules.pro               # R8/ProGuard rules shipped inside the plugin AAR
+│   │   └-- rewrite.yml                      # OpenRewrite configuration
 │   │
 │   ├-- libs/                                # Godot library for Android (default location; configurable via local.properties)
 │   └-- src/
@@ -61,14 +69,18 @@ Thank you for your interest in contributing to the Godot AdMob Plugin! This guid
 │   │       ├-- base-conventions.gradle.kts  # Core convention plugin - applied by every module
 │   │       ├-- BuildConfig.kt               # Reads build.properties + per-module *-build.properties
 │   │       ├-- GodotConfig.kt               # Reads godot.properties
+│   │       ├-- GodotEditor.kt               # Godot editor download URL + host platform (integration tests)
 │   │       ├-- IosConfig.kt                 # Reads ios/config/ios.properties
+│   │       ├-- JUnitResults.kt              # Reads JUnit XML results (Android unit + integration tests)
 │   │       ├-- PluginConfig.kt              # Reads plugin.properties
 │   │       ├-- ProjectExtensions.kt         # loadPluginConfig(), loadGodotConfig(), loadIosConfig(), loadBuildConfig()
-│   │       └-- SpmDependency.kt             # Data class for spm_dependencies.json entries
+│   │       ├-- SpmDependency.kt             # Data class for spm_dependencies.json entries
+│   │       └-- TestReporting.kt             # Shared TEST RESULTS / CODE COVERAGE console tables
 │   │
 │   ├-- config/
 │   │   ├-- build.properties                 # Build-related property configuration & customization
 │   │   ├-- godot.properties                 # Godot version configuration
+│   │   ├-- mediation.properties             # Mediation network adapters, versions and SKAdNetwork IDs
 │   │   └-- plugin.properties                # Plugin configuration
 │   │
 │   └-- gradle/                              # Gradle wrapper and version catalogs
@@ -84,8 +96,9 @@ Thank you for your interest in contributing to the Godot AdMob Plugin! This guid
 │   ├-- ?.gradle.kts                         # Any extra iOS-specific Gradle configuration (configured in
 │   │                                        # ios/config/ios-build.properties) for the plugin goes here
 │   │
-│   ├-- src/                                 # iOS platform code
-│   ├-- test/                                # iOS test code
+│   ├-- src/
+│   │   ├-- main                             # iOS platform code
+│   │   └-- test                             # iOS test code (fixtures and unit tests)
 │   ├-- plugin.xcodeproj/                    # Xcode project
 │   ├-- build/                               # iOS build outputs
 │   │
@@ -93,6 +106,7 @@ Thank you for your interest in contributing to the Godot AdMob Plugin! This guid
 │   │   ├-- ios.properties                   # iOS configuration
 │   │   ├-- ios-build.properties             # Gradle build customization for ios module
 │   │   ├-- spm_dependencies.json            # SPM dependency configuration
+│   │   ├-- spm_test_dependencies.json       # SPM dependencies for the iOS unit tests only
 │   │   └-- *.gdip                           # Godot iOS plugin config
 │   │
 │   └-- godot/                               # Downloaded Godot source (default location; configurable via local.properties)
