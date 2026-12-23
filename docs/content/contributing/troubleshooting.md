@@ -77,7 +77,7 @@ gem install xcodeproj --user-install
 
 ## Getting Help
 
-- Check existing [GitHub Issues](https://github.com/godot-sdk-integrations/godot-admob/issues)
-- Check exısting [GitHub Discussions](https://github.com/godot-sdk-integrations/godot-admob/discussions)
+- Check existing [GitHub Issues](https://github.com/godot-mobile-plugins/godot-admob/issues)
+- Check existing [GitHub Discussions](https://github.com/godot-mobile-plugins/godot-admob/discussions)
 - Review [Godot documentation](https://docs.godotengine.org/)
 - See [Google AdMob documentation](https://developers.google.com/admob)

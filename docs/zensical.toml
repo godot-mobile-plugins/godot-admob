@@ -3,13 +3,13 @@ site_name = "godot-admob documentation"
 site_description = "A Godot plugin that provides a unified GDScript interface for integrating Google Mobile Ads SDK on Android and iOS."
 site_author = "godot-sdk-integrations"
 copyright = "Copyright © 2026 godot-sdk-integrations"
-site_url = "https://godot-sdk-integrations.github.io/godot-admob/"
+site_url = "https://godot-mobile-plugins.github.io/godot-admob/"
 
 docs_dir  = "content"
 use_directory_urls = false
 edit_uri  = "edit/main/docs/content/"
 
-repo_url = "https://github.com/godot-sdk-integrations/godot-admob"
+repo_url = "https://github.com/godot-mobile-plugins/godot-admob"
 repo_name = "godot-admob"
 
 nav = [
