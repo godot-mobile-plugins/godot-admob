@@ -35,7 +35,7 @@ This creates:
 
 ## Release Checklist
 
-- [ ] Update version in `common/config/config.properties`
+- [ ] Update version in `common/config/plugin.properties`
 - [ ] Update versions in issue templates (`.github/ISSUE_TEMPLATE`)
 - [ ] Test on both platforms
 - [ ] Build release archives

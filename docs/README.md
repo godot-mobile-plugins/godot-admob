@@ -42,7 +42,7 @@ A Godot plugin that provides a unified GDScript interface for integrating **Goog
 
 > **Before installing:** uninstall any previous version of this plugin. If installing both Android and iOS versions in the same project, ensure both use the same addon interface version.
 
-**Choose a version:** v7.0 requires Godot 4.7 or later. For Godot 4.6, use v6.0. Each [release](https://github.com/godot-mobile-plugins/godot-admob/releases) lists the Godot version it was tested with.
+**Choose a version:** v7.1 requires Godot 4.8 or later. For Godot 4.7, use v7.0. For Godot 4.6, use v6.0. Each [release](https://github.com/godot-mobile-plugins/godot-admob/releases) lists the Godot version it was tested with.
 
 **Manually (v7.0 and later)**
 1. Download the Android, iOS or Multi (both) archive from the [Godot Asset Store](https://store.godotengine.org/asset/cengiz/admob-plugin) or [GitHub](https://github.com/godot-mobile-plugins/godot-admob/releases).

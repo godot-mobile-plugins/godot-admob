@@ -42,6 +42,7 @@ body:
       label: Plugin Version
       description: What version of the plugin are you running?
       options:
+        - '7.1'
         - '7.0'
         - '6.0'
         - '5.3'
