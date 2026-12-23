@@ -18,6 +18,8 @@ signal banner_ad_opened(ad_info: AdInfo)
 signal banner_ad_closed(ad_info: AdInfo)
 signal interstitial_ad_loaded(ad_info: AdInfo, response_info: ResponseInfo)
 signal interstitial_ad_failed_to_load(ad_info: AdInfo, error_data: LoadAdError)
+## @deprecated: Interstitial ads are single-use and are no longer reloaded after they are dismissed, so this signal
+## is no longer emitted. Connect to [signal interstitial_ad_loaded] instead.
 signal interstitial_ad_refreshed(ad_info: AdInfo, response_info: ResponseInfo)
 signal interstitial_ad_impression(ad_info: AdInfo)
 signal interstitial_ad_clicked(ad_info: AdInfo)
@@ -294,8 +296,10 @@ var child_directed: AdmobConfig.TagForChildDirectedTreatment = AdmobConfig.TagFo
 	set = set_max_native_ad_cache
 
 @export_group("Cleanup After Ad Displayed")  # For single-use ad types. Banner ads are multi-use.
-## Cleanup cached interstitial ads after they are displayed. Interstitial ads are single-use.
-@export var remove_interstitial_ads_after_displayed: bool = false
+## Cleanup cached interstitial ads after they are displayed. Interstitial ads are single-use: load a new
+## interstitial ad after one is dismissed. When disabled, [method is_interstitial_ad_loaded] keeps returning
+## [code]true[/code] for an ad that has already been displayed, until [method remove_interstitial_ad] is called.
+@export var remove_interstitial_ads_after_displayed: bool = true
 
 ## Cleanup cached rewarded ads after they are displayed. Rewarded ads are single-use.
 @export var remove_rewarded_ads_after_displayed: bool = true

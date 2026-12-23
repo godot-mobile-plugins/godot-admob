@@ -38,3 +38,12 @@ icon: fontawesome/solid/spinner
 	- `show_rewarded_interstitial_ad(ad_id: String)`
 	- `show_app_open_ad()`
 	- `show_native_ad(ad_id: String)` — also call `attach_native_ad_to_control(ad_id, control)` to position the ad
+
+- interstitial, rewarded and rewarded interstitial ads are single-use:
+	- each ad can be shown only once
+	- the plugin doesn't load the next ad automatically: after an ad's `*_dismissed_full_screen_content` signal,
+		call the corresponding `load_*()` method again
+	- by default, a dismissed ad is removed, so `is_interstitial_ad_loaded()` returns `false` until another
+		interstitial ad is loaded
+	- to keep dismissed ads until a `remove_*()` method is called, set `remove_interstitial_ads_after_displayed`
+		(or its rewarded equivalents) to `false` on the `Admob` node
