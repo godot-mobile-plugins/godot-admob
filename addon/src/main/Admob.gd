@@ -87,6 +87,8 @@ const MAXIMUM_CACHE_SIZE: int = 1000
 
 @export_category("General")
 ## The plugin will use real app and ad IDs if true; debug IDs will be used otherwise.
+## Can be changed at runtime: ads loaded after the change use the matching ad unit IDs and test device settings.
+## Ads that are already loaded aren't affected; remove and load them again to switch them.
 @export var is_real: bool:
 	set = set_is_real
 
@@ -379,6 +381,12 @@ func _validate_property(property: Dictionary) -> void:
 
 
 func _ready() -> void:
+	_refresh_ad_ids()
+	_update_plugin()
+
+
+## Selects the ad unit IDs to use, based on the platform and [member is_real].
+func _refresh_ad_ids() -> void:
 	if OS.has_feature("ios"):
 		if is_real:
 			_banner_id = ios_real_banner_id
@@ -409,8 +417,6 @@ func _ready() -> void:
 			_rewarded_interstitial_id = android_debug_rewarded_interstitial_id
 			_app_open_id = android_debug_app_open_id
 			_native_id = android_debug_native_id
-
-	_update_plugin()
 
 
 func _exit_tree() -> void:
@@ -593,7 +599,26 @@ func get_initialization_status() -> InitializationStatus:
 
 
 func set_is_real(a_value: bool) -> void:
+	if is_real == a_value:
+		return
+
 	is_real = a_value
+
+	# Before the node is ready, _ready() selects the ad unit IDs
+	if not is_node_ready():
+		return
+
+	_refresh_ad_ids()
+
+	# The request configuration registers this device as a test device when is_real is false. It is sent to the
+	# native plugin after initialization, so send it again for the new value.
+	if is_initialization_completed:
+		if auto_configure_on_initialize:
+			set_request_configuration()
+		else:
+			GmpLogger.log_warn(
+				"is_real changed after initialization. Call set_request_configuration() to update test device settings."
+			)
 
 
 func set_max_ad_content_rating(a_value: AdmobConfig.ContentRating) -> void:
