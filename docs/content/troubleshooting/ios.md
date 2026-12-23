@@ -11,7 +11,7 @@ icon: fontawesome/brands/apple
 	- enter your Admob APP ID in the Admob node and pay attention to the iOS Export section
 	- or enter it in the `android_export.cfg` file as described in the [File-based Export](../export.md) section.
 - **Undefined Symbol** linking errors:
-	- ensure that `Min iOS version` export setting for your project matches the `platform_version` for the plugin. See [here](https://raw.githubusercontent.com/godot-sdk-integrations/godot-admob/main/ios/config/config.properties).
+	- ensure that `Min iOS version` export setting for your project matches the `platform_version` for the plugin. See [here](https://raw.githubusercontent.com/godot-mobile-plugins/godot-admob/main/ios/config/ios.properties).
 - View XCode logs while running the game for troubleshooting.
 - See [Godot iOS Export Troubleshooting](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_ios.html#troubleshooting).
 - **App Tracking Transparency**, or ATT for short, is Apple's opt-in privacy framework that requires all iOS apps to ask users for permission to share their data. This is done in the form of a popup where users can either consent or deny tracking.
