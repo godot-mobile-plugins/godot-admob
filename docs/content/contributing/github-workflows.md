@@ -110,9 +110,7 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 
 **Runner:** `ubuntu-24.04`
 
-**What it does:**
-
-Validates GDScript formatting across the addon and demo directories using two tools:
+**What it does:** Validates GDScript formatting across the addon and demo directories using two tools:
 
 1. **gdformat** (from [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit)) - checks formatting compliance with `--check` (dry run). The `.gdformatrc` configuration file is copied from `.github/config/` to the working directory before checking. Certain auto-generated files are excluded: `AdmobPlugin.gd` and `MediationNetwork.gd` in the addon, and `Main.gd` in the demo. Files under `demo/addons/` are also excluded.
 2. **editorconfig-checker** - verifies final newlines and no trailing whitespace on all `.gd` files (same exclusion for `demo/addons/`).
@@ -122,8 +120,10 @@ Validates GDScript formatting across the addon and demo directories using two to
 | Step | Description |
 |------|-------------|
 | Checkout | Checks out the repository |
-| Install gdtoolkit | Creates a Python venv at `/opt/gdtoolkit`, installs `gdtoolkit`, adds it to `$GITHUB_PATH` |
-| Verify Formatting | Copies `.gdformatrc`, runs `gdformat --check` on addon and demo `.gd` files |
+| Setup Python | Installs Python 3.x |
+| Install gdtoolkit | Installs `gdtoolkit` |
+| Configure gdformat | Copies `.github/config/.gdformatrc` to `.gdformatrc` |
+| Verify Formatting | Runs `gdformat --check` on addon and demo `.gd` files |
 | Install editorconfig-checker | Uses the shared `.github/actions/install-ec` composite action |
 | Verify EditorConfig | Runs `editorconfig-checker` on all `.gd` files in addon and demo |
 
