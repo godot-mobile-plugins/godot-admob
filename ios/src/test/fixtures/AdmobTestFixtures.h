@@ -20,26 +20,24 @@
 
 /// Full banner ad-request dictionary (ad_unit_id + ad_size + ad_position).
 + (Dictionary)makeLoadAdRequestDictWithUnit:(NSString *)adUnitId
-                                     adSize:(NSString *)adSize
-                                 adPosition:(NSString *)adPosition;
+									 adSize:(NSString *)adSize
+								 adPosition:(NSString *)adPosition;
 
 /// Ad-request dictionary with collapsible_position set.
-+ (Dictionary)makeCollapsibleAdRequestDictWithUnit:(NSString *)adUnitId
-                                 collapsiblePosition:(NSString *)position;
++ (Dictionary)makeCollapsibleAdRequestDictWithUnit:(NSString *)adUnitId collapsiblePosition:(NSString *)position;
 
 /// Rewarded ad-request dictionary with user_id and custom_data.
 + (Dictionary)makeRewardedAdRequestDictWithUnit:(NSString *)adUnitId
-                                         userId:(NSString *)userId
-                                     customData:(NSString *)customData;
+										 userId:(NSString *)userId
+									 customData:(NSString *)customData;
 
 /// Ad-request dictionary carrying keyword array.
-+ (Dictionary)makeAdRequestDictWithUnit:(NSString *)adUnitId
-                               keywords:(NSArray<NSString *> *)keywords;
++ (Dictionary)makeAdRequestDictWithUnit:(NSString *)adUnitId keywords:(NSArray<NSString *> *)keywords;
 
 /// Inline-adaptive ad-request with optional maxHeight (pass 0 to omit).
 + (Dictionary)makeInlineAdaptiveAdRequestDictWithUnit:(NSString *)adUnitId
-                                        adaptiveWidth:(CGFloat)width
-                                            maxHeight:(CGFloat)maxHeight;
+										adaptiveWidth:(CGFloat)width
+											maxHeight:(CGFloat)maxHeight;
 
 // -- Native ad option dictionaries -------------------------------------------
 
@@ -80,12 +78,12 @@
 
 /// Full config dictionary.
 + (Dictionary)makeConfigDictIsReal:(BOOL)isReal
-                 maxAdContentRating:(NSString *)rating
-           childDirectedTreatment:(int)childDirected
-              underAgeOfConsent:(int)underAge
-              firstPartyIdEnabled:(BOOL)firstParty
-             personalizationState:(int)personalization
-                    testDeviceIds:(NSArray<NSString *> *)deviceIds;
+				maxAdContentRating:(NSString *)rating
+			childDirectedTreatment:(int)childDirected
+				 underAgeOfConsent:(int)underAge
+			   firstPartyIdEnabled:(BOOL)firstParty
+			  personalizationState:(int)personalization
+					 testDeviceIds:(NSArray<NSString *> *)deviceIds;
 
 /// Minimal config dictionary (isReal only, no optional keys).
 + (Dictionary)makeMinimalConfigDictIsReal:(BOOL)isReal;
@@ -93,19 +91,15 @@
 // -- ConsentInfo / UMP request parameters ------------------------------------
 
 /// UMP request parameters dictionary (real, tagged for under-age).
-+ (Dictionary)makeUmpParamsDictIsReal:(BOOL)isReal
-              tagForUnderAgeOfConsent:(BOOL)underAge;
++ (Dictionary)makeUmpParamsDictIsReal:(BOOL)isReal tagForUnderAgeOfConsent:(BOOL)underAge;
 
 /// UMP request parameters dictionary with debug geography.
-+ (Dictionary)makeUmpDebugParamsDictWithGeography:(int)geography
-                              testDeviceHashedIds:(NSArray<NSString *> *)deviceIds;
++ (Dictionary)makeUmpDebugParamsDictWithGeography:(int)geography testDeviceHashedIds:(NSArray<NSString *> *)deviceIds;
 
 // -- AdSettings dictionaries -------------------------------------------------
 
 /// Ad-settings dictionary with all three fields set.
-+ (Dictionary)makeAdSettingsDictWithVolume:(float)volume
-                                     muted:(BOOL)muted
-                            applyAtStartup:(BOOL)apply;
++ (Dictionary)makeAdSettingsDictWithVolume:(float)volume muted:(BOOL)muted applyAtStartup:(BOOL)apply;
 
 // -- Server-side verification dictionaries -----------------------------------
 

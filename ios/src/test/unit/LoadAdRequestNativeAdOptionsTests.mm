@@ -2,11 +2,11 @@
 // © 2026-present https://github.com/cengiz-pz
 //
 
-#import <XCTest/XCTest.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
+#import <XCTest/XCTest.h>
 
-#import "load_ad_request.h"
 #import "AdmobTestFixtures.h"
+#import "load_ad_request.h"
 
 // ============================================================================
 // File-scope helpers – table-driven test cases
@@ -100,8 +100,8 @@ typedef struct {
 	LoadAdRequest *req = [[LoadAdRequest alloc]
 			initWithDictionary:[AdmobTestFixtures makeNativeRequestWithReturnUrlsForImageAssets:YES]];
 	NSArray<GADAdLoaderOptions *> *options = [req createNativeAdLoaderOptions];
-	XCTAssertNotNil([self imageOptionsFrom:options],
-			@"returnUrls=YES must produce a GADNativeAdImageAdLoaderOptions object");
+	XCTAssertNotNil(
+			[self imageOptionsFrom:options], @"returnUrls=YES must produce a GADNativeAdImageAdLoaderOptions object");
 }
 
 - (void)testCreateNativeAdLoaderOptions_withReturnUrlsTrue_disableImageLoadingIsYES {
@@ -171,11 +171,11 @@ typedef struct {
 
 - (void)testCreateNativeAdLoaderOptions_allMediaAspectRatioValues_mappedCorrectly {
 	MediaAspectRatioCase cases[] = {
-		{"UNKNOWN",   GADMediaAspectRatioUnknown},
-		{"ANY",       GADMediaAspectRatioAny},
-		{"LANDSCAPE", GADMediaAspectRatioLandscape},
-		{"PORTRAIT",  GADMediaAspectRatioPortrait},
-		{"SQUARE",    GADMediaAspectRatioSquare},
+		{ "UNKNOWN", GADMediaAspectRatioUnknown },
+		{ "ANY", GADMediaAspectRatioAny },
+		{ "LANDSCAPE", GADMediaAspectRatioLandscape },
+		{ "PORTRAIT", GADMediaAspectRatioPortrait },
+		{ "SQUARE", GADMediaAspectRatioSquare },
 	};
 
 	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
@@ -185,8 +185,8 @@ typedef struct {
 		GADNativeAdMediaAdLoaderOptions *mediaOpts = [self mediaOptionsFrom:[req createNativeAdLoaderOptions]];
 
 		XCTAssertNotNil(mediaOpts, @"Expected GADNativeAdMediaAdLoaderOptions for ratio '%s'", cases[i].input);
-		XCTAssertEqual(mediaOpts.mediaAspectRatio, cases[i].expected,
-				@"Ratio '%s' should map to %ld", cases[i].input, (long)cases[i].expected);
+		XCTAssertEqual(mediaOpts.mediaAspectRatio, cases[i].expected, @"Ratio '%s' should map to %ld", cases[i].input,
+				(long)cases[i].expected);
 	}
 }
 
@@ -216,10 +216,10 @@ typedef struct {
 
 - (void)testCreateNativeAdLoaderOptions_allAdChoicesPlacementValues_mappedCorrectly {
 	AdChoicesPlacementCase cases[] = {
-		{"TOP_LEFT",     GADAdChoicesPositionTopLeftCorner},
-		{"TOP_RIGHT",    GADAdChoicesPositionTopRightCorner},
-		{"BOTTOM_RIGHT", GADAdChoicesPositionBottomRightCorner},
-		{"BOTTOM_LEFT",  GADAdChoicesPositionBottomLeftCorner},
+		{ "TOP_LEFT", GADAdChoicesPositionTopLeftCorner },
+		{ "TOP_RIGHT", GADAdChoicesPositionTopRightCorner },
+		{ "BOTTOM_RIGHT", GADAdChoicesPositionBottomRightCorner },
+		{ "BOTTOM_LEFT", GADAdChoicesPositionBottomLeftCorner },
 	};
 
 	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
@@ -228,10 +228,9 @@ typedef struct {
 				initWithDictionary:[AdmobTestFixtures makeNativeRequestWithAdChoicesPlacement:input]];
 		GADNativeAdViewAdOptions *viewOpts = [self viewAdOptionsFrom:[req createNativeAdLoaderOptions]];
 
-		XCTAssertNotNil(viewOpts,
-				@"Expected GADNativeAdViewAdOptions for placement '%s'", cases[i].input);
-		XCTAssertEqual(viewOpts.preferredAdChoicesPosition, cases[i].expected,
-				@"Placement '%s' should map to %ld", cases[i].input, (long)cases[i].expected);
+		XCTAssertNotNil(viewOpts, @"Expected GADNativeAdViewAdOptions for placement '%s'", cases[i].input);
+		XCTAssertEqual(viewOpts.preferredAdChoicesPosition, cases[i].expected, @"Placement '%s' should map to %ld",
+				cases[i].input, (long)cases[i].expected);
 	}
 }
 
@@ -292,26 +291,23 @@ typedef struct {
 	//   view   (adChoices placement      → 1 GADNativeAdViewAdOptions)
 	// native_image_scale_type and native_disable_validator are NOT AdLoader options
 	// so they must not add extra objects to the array.
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
 	XCTAssertEqual([req createNativeAdLoaderOptions].count, 3UL);
 }
 
 - (void)testCreateNativeAdLoaderOptions_withAllOptions_allThreeTypesPresent {
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
 	NSArray<GADAdLoaderOptions *> *options = [req createNativeAdLoaderOptions];
 
-	XCTAssertNotNil([self imageOptionsFrom:options],  @"Full request must contain image options");
-	XCTAssertNotNil([self mediaOptionsFrom:options],  @"Full request must contain media options");
+	XCTAssertNotNil([self imageOptionsFrom:options], @"Full request must contain image options");
+	XCTAssertNotNil([self mediaOptionsFrom:options], @"Full request must contain media options");
 	XCTAssertNotNil([self viewAdOptionsFrom:options], @"Full request must contain view ad options");
 }
 
 - (void)testCreateNativeAdLoaderOptions_withAllOptions_correctValuesForEachType {
 	// Verify that all three option objects carry the expected values from
 	// makeFullNativeRequest (LANDSCAPE, returnUrls=YES, multiImg=YES, BOTTOM_LEFT).
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
 	NSArray<GADAdLoaderOptions *> *options = [req createNativeAdLoaderOptions];
 
 	GADNativeAdImageAdLoaderOptions *imageOpts = [self imageOptionsFrom:options];
@@ -330,8 +326,7 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 - (void)testHasNativeImageScaleType_whenAbsent_returnsNO {
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeMinimalNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeMinimalNativeRequest]];
 	XCTAssertFalse([req hasNativeImageScaleType]);
 }
 
@@ -354,8 +349,7 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 - (void)testNativeImageContentMode_whenAbsent_returnsScaleAspectFit {
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeMinimalNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeMinimalNativeRequest]];
 	XCTAssertEqual([req nativeImageContentMode], UIViewContentModeScaleAspectFit);
 }
 
@@ -365,14 +359,14 @@ typedef struct {
 	// map to TopLeft as the closest available approximation (documented in
 	// load_ad_request.h).
 	ContentModeCase cases[] = {
-		{"FIT_CENTER",    UIViewContentModeScaleAspectFit},
-		{"CENTER_INSIDE", UIViewContentModeScaleAspectFit},
-		{"FIT_XY",        UIViewContentModeScaleToFill},
-		{"CENTER_CROP",   UIViewContentModeScaleAspectFill},
-		{"CENTER",        UIViewContentModeCenter},
-		{"FIT_END",       UIViewContentModeBottomRight},
-		{"FIT_START",     UIViewContentModeTopLeft},
-		{"MATRIX",        UIViewContentModeTopLeft},
+		{ "FIT_CENTER", UIViewContentModeScaleAspectFit },
+		{ "CENTER_INSIDE", UIViewContentModeScaleAspectFit },
+		{ "FIT_XY", UIViewContentModeScaleToFill },
+		{ "CENTER_CROP", UIViewContentModeScaleAspectFill },
+		{ "CENTER", UIViewContentModeCenter },
+		{ "FIT_END", UIViewContentModeBottomRight },
+		{ "FIT_START", UIViewContentModeTopLeft },
+		{ "MATRIX", UIViewContentModeTopLeft },
 	};
 
 	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
@@ -380,8 +374,7 @@ typedef struct {
 		LoadAdRequest *req = [[LoadAdRequest alloc]
 				initWithDictionary:[AdmobTestFixtures makeNativeRequestWithImageScaleType:input]];
 		XCTAssertEqual([req nativeImageContentMode], cases[i].expected,
-				@"Scale type '%s' should map to UIViewContentMode %ld",
-				cases[i].input, (long)cases[i].expected);
+				@"Scale type '%s' should map to UIViewContentMode %ld", cases[i].input, (long)cases[i].expected);
 	}
 }
 
@@ -422,20 +415,19 @@ typedef struct {
 // ---------------------------------------------------------------------------
 
 - (void)testIsNativeValidatorDisabled_whenAbsent_returnsNO {
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeMinimalNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeMinimalNativeRequest]];
 	XCTAssertFalse([req isNativeValidatorDisabled]);
 }
 
 - (void)testIsNativeValidatorDisabled_whenExplicitlyYES_returnsYES {
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeNativeRequestWithValidatorDisabled:YES]];
+	LoadAdRequest *req =
+			[[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeNativeRequestWithValidatorDisabled:YES]];
 	XCTAssertTrue([req isNativeValidatorDisabled]);
 }
 
 - (void)testIsNativeValidatorDisabled_whenExplicitlyNO_returnsNO {
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeNativeRequestWithValidatorDisabled:NO]];
+	LoadAdRequest *req =
+			[[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeNativeRequestWithValidatorDisabled:NO]];
 	XCTAssertFalse([req isNativeValidatorDisabled]);
 }
 
@@ -453,8 +445,7 @@ typedef struct {
 - (void)testFullNativeRequest_nativeOptionPredicatesReturnCorrectValues {
 	// A full native request must have all option predicates return the correct
 	// values without any option interfering with another.
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
 
 	XCTAssertTrue([req hasNativeImageScaleType]);
 	XCTAssertEqual([req nativeImageContentMode], UIViewContentModeScaleAspectFill); // CENTER_CROP
@@ -464,8 +455,7 @@ typedef struct {
 - (void)testFullNativeRequest_imageScaleTypeDoesNotAffectAdLoaderOptionsCount {
 	// native_image_scale_type is applied to the UIImageView after the ad loads,
 	// not to the AdLoader.  It must not appear as an extra GADAdLoaderOptions object.
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
 	// Full request has image + media + view = 3 objects; scale type and
 	// validator flag are NOT loader options and must not inflate the count.
 	XCTAssertEqual([req createNativeAdLoaderOptions].count, 3UL);
@@ -474,8 +464,7 @@ typedef struct {
 - (void)testFullNativeRequest_validatorFlagDoesNotAffectAdLoaderOptionsCount {
 	// native_disable_validator has no public SDK API and must not inflate the
 	// options array count either.
-	LoadAdRequest *req = [[LoadAdRequest alloc]
-			initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
+	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:[AdmobTestFixtures makeFullNativeRequest]];
 	XCTAssertEqual([req createNativeAdLoaderOptions].count, 3UL);
 }
 

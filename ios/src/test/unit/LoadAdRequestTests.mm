@@ -2,11 +2,11 @@
 // © 2026-present https://github.com/cengiz-pz
 //
 
-#import <XCTest/XCTest.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
+#import <XCTest/XCTest.h>
 
-#import "load_ad_request.h"
 #import "AdmobTestFixtures.h"
+#import "load_ad_request.h"
 
 // ============================================================================
 // File-scope helpers
@@ -70,17 +70,13 @@ typedef struct {
 }
 
 - (void)testHasAdaptiveWidth_true {
-	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u"
-	                                                             adaptiveWidth:320
-	                                                                 maxHeight:0];
+	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u" adaptiveWidth:320 maxHeight:0];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	XCTAssertTrue([req hasAdaptiveWidth]);
 }
 
 - (void)testAdaptiveWidth_returnsValue {
-	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u"
-	                                                             adaptiveWidth:320
-	                                                                 maxHeight:0];
+	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u" adaptiveWidth:320 maxHeight:0];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	XCTAssertEqualWithAccuracy([req adaptiveWidth], 320.0, 0.01);
 }
@@ -92,17 +88,13 @@ typedef struct {
 }
 
 - (void)testHasAdaptiveMaxHeight_true {
-	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u"
-	                                                             adaptiveWidth:320
-	                                                                 maxHeight:100];
+	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u" adaptiveWidth:320 maxHeight:100];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	XCTAssertTrue([req hasAdaptiveMaxHeight]);
 }
 
 - (void)testAdaptiveMaxHeight_returnsValue {
-	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u"
-	                                                             adaptiveWidth:320
-	                                                                 maxHeight:100];
+	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u" adaptiveWidth:320 maxHeight:100];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	XCTAssertEqualWithAccuracy([req adaptiveMaxHeight], 100.0, 0.01);
 }
@@ -123,31 +115,31 @@ typedef struct {
 
 - (void)testGetAdPosition_allPositions {
 	AdPositionCase cases[] = {
-		{"TOP", AdPositionTop},
-		{"BOTTOM", AdPositionBottom},
-		{"LEFT", AdPositionLeft},
-		{"TOP_LEFT", AdPositionTopLeft},
-		{"TOP_RIGHT", AdPositionTopRight},
-		{"BOTTOM_LEFT", AdPositionBottomLeft},
-		{"BOTTOM_RIGHT", AdPositionBottomRight},
-		{"CENTER", AdPositionCenter},
-		{"CUSTOM", AdPositionCustom},
+		{ "TOP", AdPositionTop },
+		{ "BOTTOM", AdPositionBottom },
+		{ "LEFT", AdPositionLeft },
+		{ "TOP_LEFT", AdPositionTopLeft },
+		{ "TOP_RIGHT", AdPositionTopRight },
+		{ "BOTTOM_LEFT", AdPositionBottomLeft },
+		{ "BOTTOM_RIGHT", AdPositionBottomRight },
+		{ "CENTER", AdPositionCenter },
+		{ "CUSTOM", AdPositionCustom },
 	};
 
 	for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
 		Dictionary d = [AdmobTestFixtures makeLoadAdRequestDictWithUnit:@"u"
-		                                                         adSize:@"BANNER"
-		                                                     adPosition:[NSString stringWithUTF8String:cases[i].name]];
+																 adSize:@"BANNER"
+															 adPosition:[NSString stringWithUTF8String:cases[i].name]];
 		LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
-		XCTAssertEqual([req getAdPosition], cases[i].expected,
-				@"Position %s should map to %d", cases[i].name, (int)cases[i].expected);
+		XCTAssertEqual([req getAdPosition], cases[i].expected, @"Position %s should map to %d", cases[i].name,
+				(int)cases[i].expected);
 	}
 }
 
 - (void)testGetAdPosition_invalidDefaultsToTop {
 	Dictionary d = [AdmobTestFixtures makeLoadAdRequestDictWithUnit:@"u"
-	                                                         adSize:@"BANNER"
-	                                                     adPosition:@"INVALID_POSITION"];
+															 adSize:@"BANNER"
+														 adPosition:@"INVALID_POSITION"];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	XCTAssertEqual([req getAdPosition], AdPositionTop);
 }
@@ -197,7 +189,7 @@ typedef struct {
 }
 
 - (void)testKeywords_multipleElements {
-	NSArray *kw = @[@"games", @"rpg", @"mobile"];
+	NSArray *kw = @[ @"games", @"rpg", @"mobile" ];
 	Dictionary d = [AdmobTestFixtures makeAdRequestDictWithUnit:@"u" keywords:kw];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	NSArray *result = [req keywords];
@@ -285,18 +277,14 @@ typedef struct {
 }
 
 - (void)testGetGADAdSize_inlineAdaptive_withMaxHeight {
-	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u"
-	                                                             adaptiveWidth:320
-	                                                                 maxHeight:90];
+	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u" adaptiveWidth:320 maxHeight:90];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	GADAdSize result = [req getGADAdSize];
 	XCTAssertGreaterThan(result.size.width, 0.0);
 }
 
 - (void)testGetGADAdSize_inlineAdaptive_withoutMaxHeight {
-	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u"
-	                                                             adaptiveWidth:320
-	                                                                 maxHeight:0];
+	Dictionary d = [AdmobTestFixtures makeInlineAdaptiveAdRequestDictWithUnit:@"u" adaptiveWidth:320 maxHeight:0];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	GADAdSize result = [req getGADAdSize];
 	XCTAssertGreaterThan(result.size.width, 0.0);
@@ -329,7 +317,7 @@ typedef struct {
 }
 
 - (void)testCreateGADRequest_setsKeywords {
-	NSArray *kw = @[@"sport", @"action"];
+	NSArray *kw = @[ @"sport", @"action" ];
 	Dictionary d = [AdmobTestFixtures makeAdRequestDictWithUnit:@"u" keywords:kw];
 	LoadAdRequest *req = [[LoadAdRequest alloc] initWithDictionary:d];
 	GADRequest *gadReq = [req createGADRequest];

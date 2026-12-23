@@ -235,6 +235,36 @@ Validates code style on all iOS source files. Three independent checks are run:
 
 ---
 
+## Integration CI (`integration-ci.yml`)
+
+**Trigger:** Pull requests targeting `main` that touch any of the following paths:
+
+- `common/config/**`
+- `common/**/*.gradle.kts`
+- `common/build-logic/src/**`
+- `addon/config/**`
+- `addon/src/**`
+- `addon/**/*.gradle.kts`
+
+**Runner:** `ubuntu-22.04`
+
+**What it does:**
+
+Runs `./gradlew :addon:runIntegrationTests` from `common/`, which downloads the Godot editor for the configured Godot version, runs the headless integration tests and prints the TEST RESULTS table (see [Testing](testing.md#integration-tests-headless-godot)). The JUnit XML results are uploaded as the `integration-test-results` artifact even when tests fail, and the job then fails if any test failed. The step is skipped (and the job passes) when `integrationTests.enabled` is not `true`.
+
+**Steps summary:**
+
+| Step | Description |
+|------|-------------|
+| Checkout | Checks out the repository |
+| Set up JDK | Installs Temurin JDK 17 |
+| Make Gradle wrapper executable | `chmod +x common/gradlew` |
+| Run integration tests | Runs `./gradlew :addon:runIntegrationTests` (continues on error) |
+| Upload integration test results | Uploads `addon/build/test-results/integrationTest/` |
+| Fail job if tests failed | Re-fails the job after the upload |
+
+---
+
 ## Properties File Style (`properties-style.yml`)
 
 **Trigger:** Pull requests targeting `main` that touch any of the following paths:
@@ -288,6 +318,35 @@ Validates coding style for all shell and Ruby scripts under `script/`. Three too
 | Run RuboCop | Runs `rubocop --config .github/config/.rubocop.yml script` |
 | Install editorconfig-checker | Uses the shared `.github/actions/install-ec` composite action |
 | Verify EditorConfig | Runs `editorconfig-checker` on all `.sh` and `.rb` files under `script/` |
+
+---
+
+## YAML Style (`yaml-style.yml`)
+
+**Trigger:** Pull requests targeting `main` that touch any of the following paths:
+
+- `.github/**/*.yml`
+- `.github/**/*.yaml`
+
+**Runner:** `ubuntu-latest`
+
+**What it does:**
+
+Checks the YAML files under `.github/` (workflows, composite actions, issue and discussion templates, configuration) with two tools:
+
+1. **yamllint** - checks YAML style using the configuration at `.github/config/.yamllint.yml`.
+2. **actionlint** - checks GitHub Actions workflow syntax and expressions.
+
+**Steps summary:**
+
+| Step | Description |
+|------|-------------|
+| Checkout | Checks out the repository |
+| Install Linting Tools | Installs yamllint and downloads actionlint |
+| Run yamllint | Runs `yamllint .github/ --config-file .github/config/.yamllint.yml` |
+| Run actionlint | Runs `actionlint` from the repository root |
+
+To fix YAML formatting locally, run `yamlfix` with the configuration at `.github/config/.yamlfix.toml`.
 
 ---
 

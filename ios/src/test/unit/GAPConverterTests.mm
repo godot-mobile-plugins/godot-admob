@@ -4,8 +4,8 @@
 
 #import <XCTest/XCTest.h>
 
-#import "gap_converter.h"
 #import "AdmobTestFixtures.h"
+#import "gap_converter.h"
 
 // ============================================================================
 // GAPConverterTests
@@ -337,7 +337,7 @@
 }
 
 - (void)testUmpDebug_testDeviceIdsAppendedToList {
-	NSArray<NSString *> *ids = @[@"FAKE_DEVICE_ID_1", @"FAKE_DEVICE_ID_2"];
+	NSArray<NSString *> *ids = @[ @"FAKE_DEVICE_ID_1", @"FAKE_DEVICE_ID_2" ];
 	Dictionary d = [AdmobTestFixtures makeUmpDebugParamsDictWithGeography:0 testDeviceHashedIds:ids];
 	UMPDebugSettings *s = [GAPConverter godotDictionaryToUMPDebugSettings:d];
 	// Fixture IDs plus the auto-generated device hash should all be present
@@ -423,9 +423,7 @@
 // ---------------------------------------------------------------------------
 
 - (void)testNsFormErrorToGodotDictionary {
-	NSError *err = [NSError errorWithDomain:@"test"
-									   code:404
-								   userInfo:@{NSLocalizedDescriptionKey : @"not found"}];
+	NSError *err = [NSError errorWithDomain:@"test" code:404 userInfo:@{ NSLocalizedDescriptionKey : @"not found" }];
 	Dictionary result = [GAPConverter nsFormErrorToGodotDictionary:err];
 
 	int code = result[String("error_code")];

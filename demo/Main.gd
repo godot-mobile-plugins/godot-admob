@@ -3,7 +3,7 @@
 #
 extends Node
 
-@onready var admob: Admob = $Admob as Admob
+@onready var admob: Admob = $Admob
 @onready var ad_id_option_button: OptionButton = %AdIdOptionButton
 @onready var show_banner_button: Button = %ShowBannerButton
 @onready var hide_banner_button: Button = %HideBannerButton
@@ -32,9 +32,9 @@ extends Node
 @onready var volume_value_label: Label = %ValueLabel
 @onready var muted_checkbutton: CheckButton = %MuteHBC/CheckButton
 @onready var startup_checkbutton: CheckButton = %StartupHBC/CheckButton
-@onready var _label: RichTextLabel = $CanvasLayer/MainContainer/VBoxContainer/RichTextLabel as RichTextLabel
-@onready var _android_texture_rect := %AndroidTextureRect as TextureRect
-@onready var _ios_texture_rect := %iOSTextureRect as TextureRect
+@onready var _label: RichTextLabel = $CanvasLayer/MainContainer/VBoxContainer/RichTextLabel
+@onready var _android_texture_rect: TextureRect = %AndroidTextureRect
+@onready var _ios_texture_rect: TextureRect = %iOSTextureRect
 
 var _active_texture_rect: TextureRect
 

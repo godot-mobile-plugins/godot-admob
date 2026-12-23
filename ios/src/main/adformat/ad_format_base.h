@@ -5,8 +5,8 @@
 #ifndef ad_format_base_h
 #define ad_format_base_h
 
-#import "app_delegate_service.h"
 #import "gap_converter.h"
+#import "godot_app_delegate_service_apple_embedded.h"
 #import "godot_view_controller.h"
 
 @import GoogleMobileAds;

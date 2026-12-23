@@ -4,8 +4,8 @@
 
 #import <XCTest/XCTest.h>
 
-#import "mediation_network_factory.h"
 #import "mediation_network.h"
+#import "mediation_network_factory.h"
 
 // Private adapter-class constants (declared here so tests don't rely on
 // build-order of the concrete subclass headers)
@@ -171,8 +171,7 @@ static NSString *const kMintegralAdapterClass = @"GADMMintegralBannerAdAdapter";
 	NSString *paddedClass = [NSString stringWithFormat:@"  %@  ", knownClass];
 	NSString *tagFromPadded = [MediationNetworkFactory getTagForAdapterClass:paddedClass];
 	NSString *tagFromExact = [MediationNetworkFactory getTagForAdapterClass:knownClass];
-	XCTAssertEqualObjects(tagFromPadded, tagFromExact,
-			@"Trimming must be applied before lookup for '%@'", paddedClass);
+	XCTAssertEqualObjects(tagFromPadded, tagFromExact, @"Trimming must be applied before lookup for '%@'", paddedClass);
 }
 
 @end
