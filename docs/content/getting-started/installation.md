@@ -15,7 +15,8 @@ Each plugin version supports specific Godot versions. Install the version that m
 
 | Plugin version | Godot version |
 |---|---|
-| 7.0 | 4.7 or later |
+| 7.1 | 4.8 or later |
+| 7.0 | 4.7 |
 | 6.0 | 4.6 |
 
 The release notes of each [GitHub release](https://github.com/godot-mobile-plugins/godot-admob/releases)
