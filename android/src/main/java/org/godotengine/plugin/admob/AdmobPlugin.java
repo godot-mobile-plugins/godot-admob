@@ -572,7 +572,7 @@ public class AdmobPlugin extends GodotPlugin {
 				String adId = loadAdRequest.generateAdId(++interstitialAdIdSequence);
 
 				AdmobAdInfo adInfo = new AdmobAdInfo(adId, loadAdRequest);
-				Interstitial ad = new Interstitial(adInfo, activity, new InterstitialListener() {
+				Interstitial ad = new Interstitial(adInfo, activity, getGodot(), new InterstitialListener() {
 					@Override
 					public void onInterstitialLoaded(AdmobAdInfo adInfo, ResponseInfo responseInfo) {
 						emitSignal(SIGNAL_INTERSTITIAL_AD_LOADED, adInfo.buildRawData(),
