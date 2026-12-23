@@ -4,9 +4,9 @@
 
 #import <XCTest/XCTest.h>
 
-#import "admob_plugin-Swift.h"
-#import "ad_settings_wrapper.h"
 #import "AdmobTestFixtures.h"
+#import "ad_settings_wrapper.h"
+#import "admob_plugin-Swift.h"
 
 // ============================================================================
 // AdSettingsWrapperTests
@@ -153,33 +153,25 @@
 // ---------------------------------------------------------------------------
 
 - (void)testInitWithAdSettings_roundTrip_volume {
-	AdSettings *input = [[AdSettings alloc] initWithAdVolume:@(0.6f)
-	                                             areAdsMuted:@(NO)
-	                                          applyAtStartup:@(YES)];
+	AdSettings *input = [[AdSettings alloc] initWithAdVolume:@(0.6f) areAdsMuted:@(NO) applyAtStartup:@(YES)];
 	AdSettingsWrapper *wrapper = [[AdSettingsWrapper alloc] initWithAdSettings:input];
 	XCTAssertEqualWithAccuracy([[wrapper getAdVolume] floatValue], 0.6f, 1e-3f);
 }
 
 - (void)testInitWithAdSettings_roundTrip_muted {
-	AdSettings *input = [[AdSettings alloc] initWithAdVolume:@(1.0f)
-	                                             areAdsMuted:@(YES)
-	                                          applyAtStartup:@(NO)];
+	AdSettings *input = [[AdSettings alloc] initWithAdVolume:@(1.0f) areAdsMuted:@(YES) applyAtStartup:@(NO)];
 	AdSettingsWrapper *wrapper = [[AdSettingsWrapper alloc] initWithAdSettings:input];
 	XCTAssertTrue([wrapper areAdsMuted]);
 }
 
 - (void)testInitWithAdSettings_roundTrip_applyAtStartup {
-	AdSettings *input = [[AdSettings alloc] initWithAdVolume:@(0.5f)
-	                                             areAdsMuted:@(NO)
-	                                          applyAtStartup:@(YES)];
+	AdSettings *input = [[AdSettings alloc] initWithAdVolume:@(0.5f) areAdsMuted:@(NO) applyAtStartup:@(YES)];
 	AdSettingsWrapper *wrapper = [[AdSettingsWrapper alloc] initWithAdSettings:input];
 	XCTAssertTrue([wrapper getApplyAtStartup]);
 }
 
 - (void)testInitWithAdSettings_nilVolumeIsNotStored {
-	AdSettings *input = [[AdSettings alloc] initWithAdVolume:nil
-	                                             areAdsMuted:nil
-	                                          applyAtStartup:nil];
+	AdSettings *input = [[AdSettings alloc] initWithAdVolume:nil areAdsMuted:nil applyAtStartup:nil];
 	AdSettingsWrapper *wrapper = [[AdSettingsWrapper alloc] initWithAdSettings:input];
 	// With nil volume the wrapper should not have the key set
 	AdSettings *back = [wrapper createAdSettings];

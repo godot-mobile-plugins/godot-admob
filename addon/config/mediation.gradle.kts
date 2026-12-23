@@ -18,10 +18,11 @@ tasks {
                 }
 
             // Setup files and content
+            // generateGDScript writes the addon to <outputDir>/addons/<pluginName>/
             val gdFile =
-                file(
-                    "${project.extra["outputDir"]}/addons/${project.extra["pluginName"]}/model/MediationNetwork.gd",
-                )
+                fileTree("${project.extra["outputDir"]}/addons") {
+                    include("*/model/MediationNetwork.gd")
+                }.files.singleOrNull() ?: file("${project.extra["outputDir"]}/addons/model/MediationNetwork.gd")
             if (!gdFile.exists()) {
                 println("[WARNING] MediationNetwork.gd not found at ${gdFile.absolutePath}, skipping replacement.")
                 return@doLast

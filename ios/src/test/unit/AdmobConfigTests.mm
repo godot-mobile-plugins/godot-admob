@@ -2,11 +2,11 @@
 // © 2026-present https://github.com/cengiz-pz
 //
 
-#import <XCTest/XCTest.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
+#import <XCTest/XCTest.h>
 
-#import "admob_config.h"
 #import "AdmobTestFixtures.h"
+#import "admob_config.h"
 
 // ============================================================================
 // AdmobConfigTests
@@ -39,24 +39,24 @@
 
 - (void)testMaxContentRating_G {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertEqualObjects([config maxContentRating], @"G");
 }
 
 - (void)testMaxContentRating_MA {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"MA"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"MA"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertEqualObjects([config maxContentRating], @"MA");
 }
@@ -67,24 +67,24 @@
 
 - (void)testChildDirectedTreatment_unspecified {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertNil([config childDirectedTreatment]);
 }
 
 - (void)testChildDirectedTreatment_true {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertNotNil([config childDirectedTreatment]);
 	XCTAssertTrue([[config childDirectedTreatment] boolValue]);
@@ -92,12 +92,12 @@
 
 - (void)testChildDirectedTreatment_false {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:0
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:0
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertNotNil([config childDirectedTreatment]);
 	XCTAssertFalse([[config childDirectedTreatment] boolValue]);
@@ -109,36 +109,36 @@
 
 - (void)testUnderAgeOfConsent_unspecified {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertNil([config underAgeOfConsent]);
 }
 
 - (void)testUnderAgeOfConsent_true {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertTrue([[config underAgeOfConsent] boolValue]);
 }
 
 - (void)testUnderAgeOfConsent_false {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:0
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:0
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertFalse([[config underAgeOfConsent] boolValue]);
 }
@@ -149,24 +149,24 @@
 
 - (void)testFirstPartyIdEnabled_true {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:YES
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:YES
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertTrue([config firstPartyIdEnabled]);
 }
 
 - (void)testFirstPartyIdEnabled_false {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertFalse([config firstPartyIdEnabled]);
 }
@@ -177,12 +177,12 @@
 
 - (void)testPersonalizationState_value1 {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:1
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:1
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertEqual([[config personalizationState] intValue], 1);
 }
@@ -193,25 +193,25 @@
 
 - (void)testTestDeviceIds_empty {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	XCTAssertEqual([config testDeviceIds].count, 0UL);
 }
 
 - (void)testTestDeviceIds_twoIds {
-	NSArray<NSString *> *ids = @[@"id1", @"id2"];
+	NSArray<NSString *> *ids = @[ @"id1", @"id2" ];
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:ids];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:ids];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	NSArray *result = [config testDeviceIds];
 	XCTAssertEqual(result.count, 2UL);
@@ -232,12 +232,12 @@
 
 - (void)testApplyToRequestConfig_setsMaxAdContentRating {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"PG"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"PG"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	GADRequestConfiguration *reqConfig = [GADMobileAds sharedInstance].requestConfiguration;
 	[config applyToGADRequestConfiguration:reqConfig];
@@ -246,12 +246,12 @@
 
 - (void)testApplyToRequestConfig_childDirectedTreatmentTrue {
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:YES
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	GADRequestConfiguration *reqConfig = [GADMobileAds sharedInstance].requestConfiguration;
 	[config applyToGADRequestConfiguration:reqConfig];
@@ -262,12 +262,12 @@
 - (void)testApplyToRequestConfig_testDeviceIdsAppended_nonReal {
 	// In non-real mode device ids are added automatically
 	Dictionary d = [AdmobTestFixtures makeConfigDictIsReal:NO
-	                                     maxAdContentRating:@"G"
-	                               childDirectedTreatment:-1
-	                                  underAgeOfConsent:-1
-	                                  firstPartyIdEnabled:NO
-	                                 personalizationState:0
-	                                        testDeviceIds:@[@"EXPLICIT_ID"]];
+										maxAdContentRating:@"G"
+									childDirectedTreatment:-1
+										 underAgeOfConsent:-1
+									   firstPartyIdEnabled:NO
+									  personalizationState:0
+											 testDeviceIds:@[ @"EXPLICIT_ID" ]];
 	AdmobConfig *config = [[AdmobConfig alloc] initWithDictionary:d];
 	GADRequestConfiguration *reqConfig = [[GADRequestConfiguration alloc] init];
 	[config applyToGADRequestConfiguration:reqConfig];

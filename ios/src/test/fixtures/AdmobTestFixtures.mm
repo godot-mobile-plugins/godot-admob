@@ -20,8 +20,8 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 }
 
 + (Dictionary)makeLoadAdRequestDictWithUnit:(NSString *)adUnitId
-                                     adSize:(NSString *)adSize
-                                 adPosition:(NSString *)adPosition {
+									 adSize:(NSString *)adSize
+								 adPosition:(NSString *)adPosition {
 	Dictionary dict;
 	dict["ad_unit_id"] = String([adUnitId UTF8String]);
 	dict["ad_size"] = String([adSize UTF8String]);
@@ -29,8 +29,7 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 	return dict;
 }
 
-+ (Dictionary)makeCollapsibleAdRequestDictWithUnit:(NSString *)adUnitId
-                                 collapsiblePosition:(NSString *)position {
++ (Dictionary)makeCollapsibleAdRequestDictWithUnit:(NSString *)adUnitId collapsiblePosition:(NSString *)position {
 	Dictionary dict;
 	dict["ad_unit_id"] = String([adUnitId UTF8String]);
 	dict["collapsible_position"] = String([position UTF8String]);
@@ -38,8 +37,8 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 }
 
 + (Dictionary)makeRewardedAdRequestDictWithUnit:(NSString *)adUnitId
-                                         userId:(NSString *)userId
-                                     customData:(NSString *)customData {
+										 userId:(NSString *)userId
+									 customData:(NSString *)customData {
 	Dictionary dict;
 	dict["ad_unit_id"] = String([adUnitId UTF8String]);
 	if (userId && userId.length > 0) {
@@ -51,8 +50,7 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 	return dict;
 }
 
-+ (Dictionary)makeAdRequestDictWithUnit:(NSString *)adUnitId
-                               keywords:(NSArray<NSString *> *)keywords {
++ (Dictionary)makeAdRequestDictWithUnit:(NSString *)adUnitId keywords:(NSArray<NSString *> *)keywords {
 	Dictionary dict;
 	dict["ad_unit_id"] = String([adUnitId UTF8String]);
 	dict["keywords"] = [AdmobTestFixtures makeGodotStringArray:keywords];
@@ -60,8 +58,8 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 }
 
 + (Dictionary)makeInlineAdaptiveAdRequestDictWithUnit:(NSString *)adUnitId
-                                        adaptiveWidth:(CGFloat)width
-                                            maxHeight:(CGFloat)maxHeight {
+										adaptiveWidth:(CGFloat)width
+											maxHeight:(CGFloat)maxHeight {
 	Dictionary dict;
 	dict["ad_unit_id"] = String([adUnitId UTF8String]);
 	dict["ad_size"] = String("INLINE_ADAPTIVE");
@@ -130,12 +128,12 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 // -- AdmobConfig helpers -----------------------------------------------------
 
 + (Dictionary)makeConfigDictIsReal:(BOOL)isReal
-                 maxAdContentRating:(NSString *)rating
-           childDirectedTreatment:(int)childDirected
-              underAgeOfConsent:(int)underAge
-              firstPartyIdEnabled:(BOOL)firstParty
-             personalizationState:(int)personalization
-                    testDeviceIds:(NSArray<NSString *> *)deviceIds {
+				maxAdContentRating:(NSString *)rating
+			childDirectedTreatment:(int)childDirected
+				 underAgeOfConsent:(int)underAge
+			   firstPartyIdEnabled:(BOOL)firstParty
+			  personalizationState:(int)personalization
+					 testDeviceIds:(NSArray<NSString *> *)deviceIds {
 	Dictionary dict;
 	dict["is_real"] = (bool)isReal;
 	dict["max_ad_content_rating"] = String([rating UTF8String]);
@@ -155,16 +153,14 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 
 // -- UMP helpers -------------------------------------------------------------
 
-+ (Dictionary)makeUmpParamsDictIsReal:(BOOL)isReal
-              tagForUnderAgeOfConsent:(BOOL)underAge {
++ (Dictionary)makeUmpParamsDictIsReal:(BOOL)isReal tagForUnderAgeOfConsent:(BOOL)underAge {
 	Dictionary dict;
 	dict["is_real"] = (bool)isReal;
 	dict["tag_for_under_age_of_consent"] = (bool)underAge;
 	return dict;
 }
 
-+ (Dictionary)makeUmpDebugParamsDictWithGeography:(int)geography
-                              testDeviceHashedIds:(NSArray<NSString *> *)deviceIds {
++ (Dictionary)makeUmpDebugParamsDictWithGeography:(int)geography testDeviceHashedIds:(NSArray<NSString *> *)deviceIds {
 	Dictionary dict;
 	dict["is_real"] = false;
 	dict["debug_geography"] = geography;
@@ -174,9 +170,7 @@ static NSString *const kNativeTestAdUnitId = @"ca-app-pub-3940256099942544/39866
 
 // -- AdSettings helpers ------------------------------------------------------
 
-+ (Dictionary)makeAdSettingsDictWithVolume:(float)volume
-                                     muted:(BOOL)muted
-                            applyAtStartup:(BOOL)apply {
++ (Dictionary)makeAdSettingsDictWithVolume:(float)volume muted:(BOOL)muted applyAtStartup:(BOOL)apply {
 	Dictionary dict;
 	dict["ad_volume"] = (float)volume;
 	dict["ads_muted"] = (bool)muted;

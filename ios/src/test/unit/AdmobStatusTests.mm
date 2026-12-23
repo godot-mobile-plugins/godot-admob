@@ -2,8 +2,8 @@
 // © 2026-present https://github.com/cengiz-pz
 //
 
-#import <XCTest/XCTest.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
+#import <XCTest/XCTest.h>
 #import <objc/runtime.h>
 
 #import "admob_status.h"
@@ -115,7 +115,7 @@
 	fakeAdapter.fakeDescription = @"Ready";
 
 	FakeInitializationStatus *fakeStatus = [[FakeInitializationStatus alloc] init];
-	fakeStatus.fakeAdapterStatuses = @{unityAdapterClass : fakeAdapter};
+	fakeStatus.fakeAdapterStatuses = @{ unityAdapterClass : fakeAdapter };
 
 	AdmobStatus *status = [[AdmobStatus alloc] initWithStatus:fakeStatus];
 	Dictionary raw = [status buildRawData];
@@ -124,8 +124,8 @@
 	XCTAssertTrue(raw.has(String([expectedTag UTF8String])));
 
 	Dictionary adapterDict = raw[String([expectedTag UTF8String])];
-	NSString *stateStr = [NSString stringWithUTF8String:((String)adapterDict[String("initialization_state")])
-			.utf8().get_data()];
+	NSString *stateStr =
+			[NSString stringWithUTF8String:((String)adapterDict[String("initialization_state")]).utf8().get_data()];
 	XCTAssertEqualObjects(stateStr, @"READY");
 }
 
@@ -142,7 +142,7 @@
 	fakeAdapter.fakeDescription = @"Not ready";
 
 	FakeInitializationStatus *fakeStatus = [[FakeInitializationStatus alloc] init];
-	fakeStatus.fakeAdapterStatuses = @{unknownClass : fakeAdapter};
+	fakeStatus.fakeAdapterStatuses = @{ unknownClass : fakeAdapter };
 
 	AdmobStatus *status = [[AdmobStatus alloc] initWithStatus:fakeStatus];
 	Dictionary raw = [status buildRawData];
@@ -165,7 +165,7 @@
 	fakeAdapter.fakeDescription = @"OK";
 
 	FakeInitializationStatus *fakeStatus = [[FakeInitializationStatus alloc] init];
-	fakeStatus.fakeAdapterStatuses = @{unknownClass : fakeAdapter};
+	fakeStatus.fakeAdapterStatuses = @{ unknownClass : fakeAdapter };
 
 	AdmobStatus *status = [[AdmobStatus alloc] initWithStatus:fakeStatus];
 	Dictionary raw = [status buildRawData];
@@ -186,7 +186,7 @@
 	fakeAdapter.fakeDescription = @"OK";
 
 	FakeInitializationStatus *fakeStatus = [[FakeInitializationStatus alloc] init];
-	fakeStatus.fakeAdapterStatuses = @{unknownClass : fakeAdapter};
+	fakeStatus.fakeAdapterStatuses = @{ unknownClass : fakeAdapter };
 
 	AdmobStatus *status = [[AdmobStatus alloc] initWithStatus:fakeStatus];
 	Dictionary raw = [status buildRawData];
