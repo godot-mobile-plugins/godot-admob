@@ -44,14 +44,25 @@ A Godot plugin that provides a unified GDScript interface for integrating **Goog
 
 **Choose a version:** v7.1 requires Godot 4.8 or later. For Godot 4.7, use v7.0. For Godot 4.6, use v6.0. Each [release](https://github.com/godot-mobile-plugins/godot-admob/releases) lists the Godot version it was tested with.
 
+**Via GMP Menu (recommended)**
+1. If your project doesn't have [GMP Menu](https://github.com/godot-mobile-plugins/gmp-menu) yet, download its archive from [GitHub](https://github.com/godot-mobile-plugins/gmp-menu/releases) or the [Godot Asset Store](https://store.godotengine.org/asset/cengiz/gmp-menu) and copy the contents of its `res` folder into your project's root directory. Enable **GMP Menu** under **Project -> Project Settings -> Plugins** if it isn't enabled.
+2. Select **AdMob Plugin** from the editor's **GMP** menu. The menu lists each plugin version with the Godot versions it supports.
+3. Select a version and an archive type (Android, iOS or Multi), click **Download**, then click **Install**.
+4. Enable the plugin under **Project -> Project Settings -> Plugins**.
+
 **Manually (v7.0 and later)**
-1. Download the Android, iOS or Multi (both) archive from the [Godot Asset Store](https://store.godotengine.org/asset/cengiz/admob-plugin) or [GitHub](https://github.com/godot-mobile-plugins/godot-admob/releases).
+1. Download the Android, iOS or Multi (both) archive from [GitHub](https://github.com/godot-mobile-plugins/godot-admob/releases).
 2. Unzip it. Copy the contents of its `res` folder (`addons`, and `ios` for iOS) into your project's root directory, merging with existing folders.
 3. Enable the plugin under **Project -> Project Settings -> Plugins**.
 4. For Android, check that `addons/AdmobPlugin/bin/debug/` and `addons/AdmobPlugin/bin/release/` contain the `.aar` files, and enable **Use Gradle Build** in the Android export preset.
 
-**Via AssetLib (v6.0, Godot 4.6)**
-1. Search for `Admob` in the Godot Editor's AssetLib and click **Download**. (AssetLib Links: [Android](https://godotengine.org/asset-library/asset/2548), [iOS](https://godotengine.org/asset-library/asset/3178))
+**Via the Godot Asset Store (Godot 4.7 and later)**
+1. Search for `Admob` in the Godot Editor's **Asset Store** tab, select the Android, iOS or Multi version and click **Download**. You can also download the archive from the [Asset Store page](https://store.godotengine.org/asset/cengiz/admob-plugin) and install it manually.
+2. In the install dialog, keep the default install folder (project root) and **Ignore asset root** checked, then click **Install**.
+3. Enable the plugin under **Project -> Project Settings -> Plugins**.
+
+**Via AssetLib (Godot 4.6 and earlier)**
+1. Search for `Admob` in the Godot Editor's AssetLib and click **Download**. AssetLib has v6.0, which supports Godot 4.6; for other Godot versions, use GMP Menu or install manually. (AssetLib Links: [Android](https://godotengine.org/asset-library/asset/2548), [iOS](https://godotengine.org/asset-library/asset/3178))
 2. In the install dialog, keep the default install folder (project root) and **Ignore asset root** checked, then click **Install**.
 3. Enable the plugin under **Project -> Project Settings -> Plugins**.
 
