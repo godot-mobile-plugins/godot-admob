@@ -18,8 +18,7 @@ jobs:
   draft-release:
     name: Build archives & create draft release
     if: ${{ !github.event.repository.is_template }}
-    runs-on: macos-26
-
+    runs-on: macos-latest
     env:
       TAG_NAME: v${{ inputs.version || github.event.milestone.title }}
       EXPECTED_VERSION: ${{ inputs.version || github.event.milestone.title }}

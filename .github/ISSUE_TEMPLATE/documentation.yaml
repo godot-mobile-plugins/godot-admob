@@ -19,9 +19,10 @@ body:
     attributes:
       label: Related links
       description: >-
-        List links to affected sections of [our documentation](https://godot-mobile-
-        plugins.github.io/godot-admob/), and optionally related open or closed [issues]
-        (https://github.com/godot-mobile-plugins/godot-admob/issues).
+        List links to affected sections of
+        [our documentation](https://godot-mobile-plugins.github.io/godot-admob/),
+        and optionally related open or closed
+        [issues](https://github.com/godot-mobile-plugins/godot-admob/issues).
     validations:
       required: true
 

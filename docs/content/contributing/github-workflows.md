@@ -112,7 +112,7 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 
 **What it does:** Validates GDScript formatting across the addon and demo directories using two tools:
 
-1. **gdformat** (from [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit)) - checks formatting compliance with `--check` (dry run). The `.gdformatrc` configuration file is copied from `.github/config/` to the working directory before checking. Certain auto-generated files are excluded: `AdmobPlugin.gd` and `MediationNetwork.gd` in the addon, and `Main.gd` in the demo. Files under `demo/addons/` are also excluded.
+1. **gdformat** (from [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit)) - checks formatting compliance with `--check` (dry run). The `.gdformatrc` configuration file is copied from `.github/config/` to the working directory before checking. Certain auto-generated files are excluded: `AdmobPlugin.gd` and `MediationNetwork.gd` in the addon. Files under `demo/addons/` are also excluded.
 2. **editorconfig-checker** - verifies final newlines and no trailing whitespace on all `.gd` files (same exclusion for `demo/addons/`).
 
 **Steps summary:**
@@ -120,10 +120,8 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 | Step | Description |
 |------|-------------|
 | Checkout | Checks out the repository |
-| Setup Python | Installs Python 3.x |
-| Install gdtoolkit | Installs `gdtoolkit` |
-| Configure gdformat | Copies `.github/config/.gdformatrc` to `.gdformatrc` |
-| Verify Formatting | Runs `gdformat --check` on addon and demo `.gd` files |
+| Install gdtoolkit | Creates a Python venv at `/opt/gdtoolkit`, installs `gdtoolkit`, adds it to `$GITHUB_PATH` |
+| Verify Formatting | Copies `.gdformatrc`, runs `gdformat --check` on addon and demo `.gd` files |
 | Install editorconfig-checker | Uses the shared `.github/actions/install-ec` composite action |
 | Verify EditorConfig | Runs `editorconfig-checker` on all `.gd` files in addon and demo |
 
@@ -169,7 +167,7 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 - `ios/*.gradle.kts`
 - `ios/*.xcodeproj/**`
 
-**Runner:** `macos-26`
+**Runner:** `macos-latest`
 
 **Purpose:** Check that the iOS plugin build completes successfully after each PR submission.
 
@@ -197,7 +195,7 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 - `ios/src/**/*.h`
 - `ios/src/**/*.swift`
 
-**Runner:** `macos-26`
+**Runner:** `macos-latest`
 
 **What it does:** Validates code style on all iOS source files. Three independent checks are run:
 
@@ -230,7 +228,7 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 - `addon/src/**`
 - `addon/**/*.gradle.kts`
 
-**Runner:** `ubuntu-22.04`
+**Runner:** `ubuntu-24.04`
 
 **What it does:** Runs `./gradlew :addon:runIntegrationTests` from `common/`, which downloads the Godot editor for the configured Godot version, runs the headless integration tests and prints the TEST RESULTS table (see [Testing](testing.md#integration-tests-headless-godot)). The JUnit XML results are uploaded as the `integration-test-results` artifact even when tests fail, and the job then fails if any test failed. The step is skipped (and the job passes) when `integrationTests.enabled` is not `true`.
 
@@ -306,7 +304,7 @@ This document describes each GitHub Actions workflow in `.github/workflows/`, co
 - `.github/**/*.yml`
 - `.github/**/*.yaml`
 
-**Runner:** `ubuntu-24.04`
+**Runner:** `ubuntu-latest`
 
 **What it does:** Checks the YAML files under `.github/` (workflows, composite actions, issue and discussion templates, configuration) with two tools:
 

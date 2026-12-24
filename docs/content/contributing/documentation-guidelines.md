@@ -27,7 +27,7 @@ Text before list.
 ## Nested Lists
 
 - Nested list items must be indented using **4 spaces per level**.
-- This ensures compatibility with Python Markdown
+- This ensures compatibility with Python Markdown.
 
 Correct:
 

@@ -13,8 +13,7 @@ on:
       - ios/src/**/*.swift
 jobs:
   ios-style:
-    runs-on: macos-26
-
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
